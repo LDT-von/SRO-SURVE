@@ -1,0 +1,219 @@
+"""Native SlotSPE encoders with all-slot risks and WSI-only imputation."""
+
+from dataclasses import dataclass, field
+import math
+from pathlib import Path
+from typing import Optional
+
+import torch
+from torch import Tensor, nn
+from torch.nn import functional as F
+
+from slotspe_proof.model import load_source
+from slotspe_proof.slot_diversity_losses import slot_read_overlap_loss
+from third_party.SlotSPE.models.slot_attention import MultiHeadSlotAttention
+
+from .slot_pool import SlotRiskPooling
+
+
+_NATIVE_ROOT = Path(__file__).resolve().parents[2] / "third_party" / "SlotSPE"
+
+
+class _SlotReader(MultiHeadSlotAttention):
+    """Native recurrent update with optional padding and read supervision."""
+
+    def forward(self, inputs, valid_mask=None, *, on_read=None, noise=None):
+        batch, _, width = inputs.shape
+        if noise is None:
+            noise = torch.randn(
+                batch, self.num_slots, width, device=inputs.device, dtype=inputs.dtype
+            )
+        slots = self.slots_mu + self.slots_logsigma.exp() * noise
+        normalized = self.norm_input(inputs)
+        keys = self.split_heads(self.to_k(normalized))
+        values = self.split_heads(self.to_v(normalized))
+        for index in range(self.iters):
+            previous = slots
+            queries = self.split_heads(self.to_q(self.norm_slots(slots)))
+            logits = torch.einsum("bhkd,bhnd->bhkn", queries, keys) * self.scale
+            weights = logits.softmax(dim=-2) + self.eps
+            if valid_mask is not None:
+                weights = weights.masked_fill(~valid_mask[:, None, None, :], 0.0)
+            weights = F.normalize(weights, p=1, dim=-1)
+            if on_read is not None:
+                on_read(index + 1, weights)
+            updates = torch.einsum("bhnd,bhkn->bhkd", values, weights)
+            updates = self.combine_heads(self.merge_heads(updates))
+            slots = self.gru(
+                updates.reshape(-1, width), previous.reshape(-1, width)
+            ).reshape(batch, self.num_slots, width)
+            slots = slots + self.mlp(self.norm_pre_ff(slots))
+        return slots
+
+
+@dataclass
+class SlotSPEPrediction:
+    logits: Tensor
+    pathology_logits: Tensor
+    missing_logits: Optional[Tensor] = None
+    unattenuated_missing_logits: Optional[Tensor] = None
+    reconstructed_pathways: Optional[Tensor] = None
+    reconstruction_loss: Optional[Tensor] = None
+    read_penalties: dict[str, Tensor] = field(default_factory=dict)
+    pool_weights: dict[str, Tensor] = field(default_factory=dict)
+
+
+class ReconstructedSlotSPE(nn.Module):
+    """Discrete hazard model for paired WSI/RNA or WSI with unavailable RNA.
+
+    Pass a sequence of raw pathway inputs to use measured RNA. During paired
+    training, compute_missing also builds the WSI-only branch and computes
+    embedding MSE. Pass omics=None to predict from WSI alone.
+    """
+
+    def __init__(
+        self, patch_dim, pathway_sizes, *, width=256, slots=8, iterations=10,
+        bins=4, pooling="temporal", uniform_mass=0.2, read_rounds=None,
+        sro_margin=0.9, missing_weight_init=0.25,
+    ):
+        super().__init__()
+        self.pathway_sizes = tuple(pathway_sizes)
+        sizes = (patch_dim, width, slots, iterations, bins, *self.pathway_sizes)
+        if not self.pathway_sizes or any(type(size) is not int or size < 1 for size in sizes):
+            raise ValueError("model dimensions and pathway sizes must be positive integers")
+        if width % 8:
+            raise ValueError("width must be divisible by the eight native attention heads")
+        if not 0.0 <= sro_margin < 1.0:
+            raise ValueError("sro_margin must be in [0, 1)")
+        if not 0.0 < missing_weight_init < 1.0:
+            raise ValueError("missing_weight_init must be in (0, 1)")
+        rounds = tuple(range(1, iterations + 1)) if read_rounds is None else tuple(read_rounds)
+        if len(set(rounds)) != len(rounds) or any(
+            type(step) is not int or not 1 <= step <= iterations for step in rounds
+        ):
+            raise ValueError("read_rounds must contain unique one-based iteration indices")
+        self.read_rounds = frozenset(rounds)
+        self.sro_margin = sro_margin
+        self.patch_dim = patch_dim
+
+        native = load_source(_NATIVE_ROOT).modules
+        encoder = native["models.omics_encoder"]
+        transformer = native["models.transformer"]
+        self.patch_encoder = encoder.WSI_Mlp(dim_in=patch_dim, feat_dim=width)
+        self.omics_encoder = nn.ModuleList(
+            nn.Sequential(encoder.SNN_Block(size, width), encoder.SNN_Block(width, width))
+            for size in self.pathway_sizes
+        )
+        self.pathology_reader = _SlotReader(slots, width, heads=8, iters=iterations)
+        self.omics_reader = _SlotReader(slots, width, heads=8, iters=iterations)
+        self.pathology_self_attention = transformer.Transformer(dim=width)
+        self.omics_self_attention = transformer.Transformer(dim=width)
+        self.cross_attention = transformer.IterativeCrossAttTransformer(dim=width)
+        self.reconstruction_head = native["models.SlotSPE"].ReconstructionHead(
+            width, mode="range_init", num_queries=len(self.pathway_sizes)
+        )
+        self.cross_risk = nn.Linear(width, bins, bias=False)
+        self.pathology_pool = SlotRiskPooling(
+            width, bins, slots, mode=pooling, uniform_mass=uniform_mass
+        )
+        self.omics_pool = SlotRiskPooling(
+            width, bins, slots, mode=pooling, uniform_mass=uniform_mass
+        )
+        self.bias = nn.Parameter(torch.zeros(bins))
+        gate = math.log(missing_weight_init / (1.0 - missing_weight_init))
+        self.missing_gate_logits = nn.Parameter(torch.full((bins,), gate))
+
+    def _read(self, reader, tokens, collect_sro, mask=None, *, noise=None):
+        if not collect_sro or not self.read_rounds:
+            return reader(tokens, mask, noise=noise), None
+
+        valid = mask if mask is not None else torch.ones(
+            tokens.shape[:2], dtype=torch.bool, device=tokens.device
+        )
+        penalties = []
+
+        def on_read(step, weights):
+            if step in self.read_rounds:
+                penalty, _ = slot_read_overlap_loss(weights, valid, self.sro_margin)
+                penalties.append(penalty)
+
+        slots = reader(tokens, mask, on_read=on_read, noise=noise)
+        return slots, torch.stack(penalties).mean()
+
+    def _encode_omics(self, omics, batch):
+        if len(omics) != len(self.pathway_sizes):
+            raise ValueError("supply one RNA tensor per configured pathway")
+        pathways = []
+        for values, size, encoder in zip(omics, self.pathway_sizes, self.omics_encoder):
+            if values.shape != (batch, size):
+                raise ValueError("each RNA pathway must have shape [B, pathway_size]")
+            pathways.append(encoder(values))
+        return torch.stack(pathways, dim=1)
+
+    def _omics_risk(self, pathology_slots, omics_slots):
+        omics_risk, weights = self.omics_pool(self.omics_self_attention(omics_slots))
+        joint_slots = self.cross_attention(pathology_slots, omics_slots)
+        return omics_risk + self.cross_risk(joint_slots.mean(dim=1)), weights
+
+    def forward(
+        self, patches, omics=None, patch_mask=None, *, compute_missing=False,
+        collect_sro=False,
+    ):
+        if patches.ndim != 3 or patches.shape[2] != self.patch_dim or min(patches.shape[:2]) < 1:
+            raise ValueError("patches must have shape [B, N, patch_dim] with nonempty bags")
+        if patch_mask is not None:
+            if (patch_mask.shape != patches.shape[:2] or patch_mask.dtype != torch.bool
+                    or patch_mask.device != patches.device):
+                raise ValueError("patch_mask must be boolean [B, N] on the patch device")
+            if not bool(patch_mask.any(dim=-1).all()):
+                raise ValueError("every patient must have at least one valid patch")
+            patches = patches.masked_fill(~patch_mask.unsqueeze(-1), 0)
+
+        patch_tokens = self.patch_encoder(patches)
+        pathology_slots, path_penalty = self._read(
+            self.pathology_reader, patch_tokens, collect_sro, patch_mask
+        )
+        path_risk, path_weights = self.pathology_pool(
+            self.pathology_self_attention(pathology_slots)
+        )
+        pathology_logits = self.bias + path_risk
+        result = SlotSPEPrediction(
+            logits=pathology_logits,
+            pathology_logits=pathology_logits,
+            pool_weights={"pathology": path_weights},
+        )
+        if path_penalty is not None:
+            result.read_penalties["pathology"] = path_penalty
+
+        # Use the same initial omics queries for measured and reconstructed
+        # pathway embeddings in a paired forward.
+        noise = torch.randn_like(pathology_slots)
+        if omics is None or compute_missing:
+            slots_from_wsi = self.omics_reader(patch_tokens, patch_mask)
+            # Native range_init reads only the batch size from its first input.
+            result.reconstructed_pathways = self.reconstruction_head(patch_tokens, slots_from_wsi)
+            imputed_slots = self.omics_reader(result.reconstructed_pathways, noise=noise)
+            imputed_risk, result.pool_weights["reconstructed_omics"] = self._omics_risk(
+                pathology_slots, imputed_slots
+            )
+            result.unattenuated_missing_logits = result.pathology_logits + imputed_risk
+            result.missing_logits = (
+                result.pathology_logits + self.missing_gate_logits.sigmoid() * imputed_risk
+            )
+
+        if omics is None:
+            result.logits = result.missing_logits
+        else:
+            omics_tokens = self._encode_omics(omics, patches.shape[0])
+            omics_slots, omics_penalty = self._read(
+                self.omics_reader, omics_tokens, collect_sro, noise=noise
+            )
+            if omics_penalty is not None:
+                result.read_penalties["omics"] = omics_penalty
+            measured_risk, result.pool_weights["omics"] = self._omics_risk(pathology_slots, omics_slots)
+            result.logits = result.pathology_logits + measured_risk
+            if compute_missing:
+                result.reconstruction_loss = F.mse_loss(
+                    result.reconstructed_pathways, omics_tokens.detach()
+                )
+        return result
