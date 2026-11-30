@@ -1,0 +1,1460 @@
+{
+  "status": "complete",
+  "scope": "paired development validation with simulated RNA missingness",
+  "config": {
+    "fold": 0,
+    "epochs": 30,
+    "seed": 3,
+    "device": "cuda:1",
+    "batch_size": 8,
+    "torch_threads": 6,
+    "patches": 4096,
+    "feature_encoder": "uni",
+    "experiment_arm": "B7",
+    "pooling": "temporal",
+    "uniform_mass": 0.2,
+    "lr": 0.0005,
+    "missing_loss_weight": 0.5,
+    "pathology_loss_weight": 0.25,
+    "reconstruction_loss_weight": 0.01,
+    "cross_reconstruction_only": false,
+    "sro_weight": 0.0,
+    "sro_warmup": 5,
+    "sro_margin": 0.9,
+    "width": 256,
+    "slots": 8,
+    "iterations": 10,
+    "bins": 4,
+    "validation_patches": "all",
+    "scope": "paired development validation with simulated RNA missingness",
+    "study": "blca",
+    "endpoint": "survival_months_dss",
+    "splits_dir": "5fold_uni2h"
+  },
+  "model_config": {
+    "width": 256,
+    "slots": 8,
+    "iterations": 10,
+    "bins": 4,
+    "pooling": "temporal",
+    "uniform_mass": 0.2,
+    "sro_margin": 0.9,
+    "read_rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "missing_weight_init": 0.25,
+    "self_reconstruction": true,
+    "experiment_arm": "B7",
+    "routing_seed": 3
+  },
+  "split_identity": {
+    "schema": "pilot_explicit_split_v1",
+    "folds": {
+      "0": {
+        "requested": {
+          "path": "/data1/SRO-SURVE/local_evidence/blca_uni_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "realpath": "/data1/SRO-SURVE/local_evidence/blca_uni_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "sha256": "cec9aa164adc443f589f31c8debac7f2625d45c1efce3499a40ba3ebefad8ba8"
+        },
+        "actual": {
+          "path": "/data1/SRO-SURVE/local_evidence/blca_uni_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "realpath": "/data1/SRO-SURVE/local_evidence/blca_uni_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "sha256": "cec9aa164adc443f589f31c8debac7f2625d45c1efce3499a40ba3ebefad8ba8"
+        },
+        "groups": {
+          "train": {
+            "requested": {
+              "count": 304,
+              "set_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653",
+              "order_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653"
+            },
+            "retained": {
+              "count": 304,
+              "set_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653",
+              "order_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653"
+            },
+            "excluded": {
+              "count": 0,
+              "set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "order_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            "excluded_reasons": {}
+          },
+          "val": {
+            "requested": {
+              "count": 76,
+              "set_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca",
+              "order_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca"
+            },
+            "retained": {
+              "count": 76,
+              "set_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca",
+              "order_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca"
+            },
+            "excluded": {
+              "count": 0,
+              "set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "order_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            "excluded_reasons": {}
+          }
+        }
+      }
+    },
+    "identity_sha256": "70dbea831092cf636f4d716c04cc30f20e9535be3b956782799cc69a03e4aa22"
+  },
+  "prepared_manifest_SHA256": "5e7894222b55393f453852af11899e3e124a4c67f915795d19a92fdcfaed1a3d",
+  "code_SHA256": {
+    "scripts/run_reconstructed_slotspe.py": "592d4f4b357f89839eb8b89db78ed2735256d67d9c4baa1e060fa8cbe673e3ef",
+    "research_models/sro_surv/reconstructed_slotspe.py": "9246fc644fdcecaabb4072bc66e6d056dbf32a65b7d89911132079b4e1661726",
+    "research_models/sro_surv/slot_pool.py": "3747c28e71e143899b6e985a92ff9f78a448c4d4c466bd54df39f518f12e8533",
+    "research_models/common_private_synergy/components/losses.py": "9cf45cda80c4564ee7560ac51ce5927690cb8da7ebbc53e3fe56b67ecae455c2",
+    "slotspe_proof/slot_diversity_losses.py": "c3d70eb6856614dce872763f58462648d30ecf0e51a6a072f8b3464e8ea1560c",
+    "scripts/prepare_sro_surv.py": "187aa9d1c9002735e84a86608032063727b9d0aa5da335e2d9ae5575728eeea0",
+    "research_models/sro_surv/engine.py": "66b179d5beddd092ccc5baf00889875392ad326b56bcd500acac485bf2fdb591",
+    "research_models/sro_surv/pathology_routing.py": "9c4429c05dde3bc7fb282e3a816cd45cd8ee88f9202db77f3c8146f1c21c1d6f",
+    "research_models/sro_surv/routing_priors.py": "dbba1dca0b6a2ff28aff412b9b335269789481a248b43b067ba2323694482a9b",
+    "research_models/common_private_synergy/pilot_split.py": "f8a8395576eed476d12cda2f3a77b49049368a187918a47e521a8e2cb1520df1",
+    "research_models/common_private_synergy/patient_pilot_engine.py": "ddaf57da63d0278b2f2d40a6af89e7e7d696a69fb6cc241bfe4f4a4ef6922b7b",
+    "slotspe_proof/patient.py": "a2a27e6ecdc208a17e3206eaf9f33c2ce38bbb866bd323b66f9f28fcdf47520b"
+  },
+  "training_event_quantile_edges": [
+    7.66840911325,
+    13.49574251,
+    20.4162146175
+  ],
+  "train_count": 304,
+  "validation_count": 76,
+  "model_parameters": 31255824,
+  "epoch_logs": [
+    {
+      "epoch": 1,
+      "train": {
+        "observed_NLL": 1.2419178942708593,
+        "missing_NLL": 0.9737402663419121,
+        "pathology_NLL": 0.9216405917939386,
+        "MSE": 0.8074337745967665,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.5500666310912685,
+        "wsi_to_omics_MSE": 0.8074337745967665,
+        "pathology_self_cosine_loss": 0.1740709009923433,
+        "omics_self_MSE": 0.5685619523650721
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 0.8859282582017937,
+          "C_index": 0.5972812234494478
+        },
+        "reconstructed": {
+          "NLL": 0.7950901187172061,
+          "C_index": 0.5556499575191164
+        },
+        "pathology_only": {
+          "NLL": 0.8284139739055383,
+          "C_index": 0.5531011045029737
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 0.8414503099690926,
+          "C_index": 0.546304163126593
+        },
+        "reconstruction_MSE": 0.28589840154898793,
+        "missing_gate": [
+          0.2483394891023636,
+          0.24871772527694702,
+          0.24886107444763184,
+          0.25127747654914856
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.2834733175603967
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "observed_NLL": 0.8467763999575063,
+        "missing_NLL": 0.7755127980520851,
+        "pathology_NLL": 0.7484873113663573,
+        "MSE": 0.9084602312037819,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.525035676203276,
+        "wsi_to_omics_MSE": 0.9084602312037819,
+        "pathology_self_cosine_loss": 0.05946833836404901,
+        "omics_self_MSE": 0.5571071160467047
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 0.9565865413200012,
+          "C_index": 0.5717926932880204
+        },
+        "reconstructed": {
+          "NLL": 0.8616075599075932,
+          "C_index": 0.5480033984706882
+        },
+        "pathology_only": {
+          "NLL": 0.8217460091446379,
+          "C_index": 0.5514018691588785
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.2092308407330787,
+          "C_index": 0.5488530161427357
+        },
+        "reconstruction_MSE": 0.3065561852172801,
+        "missing_gate": [
+          0.24744735658168793,
+          0.24762596189975739,
+          0.24796193838119507,
+          0.25272175669670105
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.3873903212737977
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "observed_NLL": 0.6714751876302456,
+        "missing_NLL": 0.6431949824879044,
+        "pathology_NLL": 0.6226317386486029,
+        "MSE": 0.9712430928882799,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.6209657976501866,
+        "wsi_to_omics_MSE": 0.9712430928882799,
+        "pathology_self_cosine_loss": 0.08956936001777649,
+        "omics_self_MSE": 0.5601533698408228
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 0.8239308840868369,
+          "C_index": 0.5675446049277825
+        },
+        "reconstructed": {
+          "NLL": 0.7905279773568556,
+          "C_index": 0.5420560747663551
+        },
+        "pathology_only": {
+          "NLL": 0.7737903918651251,
+          "C_index": 0.5717926932880204
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.0189100998186165,
+          "C_index": 0.4970263381478335
+        },
+        "reconstruction_MSE": 0.35201941744277354,
+        "missing_gate": [
+          0.24688223004341125,
+          0.24623893201351166,
+          0.24715299904346466,
+          0.25325366854667664
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.2191948727652648
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "observed_NLL": 0.4655754837746683,
+        "missing_NLL": 0.48500825660793406,
+        "pathology_NLL": 0.4605310263210221,
+        "MSE": 0.8112513360224272,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.4773895238575183,
+        "wsi_to_omics_MSE": 0.8112513360224272,
+        "pathology_self_cosine_loss": 0.09920865454171833,
+        "omics_self_MSE": 0.5669295411360892
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.1789249250279776,
+          "C_index": 0.6389124893797791
+        },
+        "reconstructed": {
+          "NLL": 1.0410405480050893,
+          "C_index": 0.627017841971113
+        },
+        "pathology_only": {
+          "NLL": 0.9838354812860703,
+          "C_index": 0.6202209005947323
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.2816623254483075,
+          "C_index": 0.6406117247238743
+        },
+        "reconstruction_MSE": 0.43447365337296534,
+        "missing_gate": [
+          0.2458488941192627,
+          0.24510036408901215,
+          0.24652579426765442,
+          0.25375834107398987
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.6994451990305222
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "observed_NLL": 0.3989217729356728,
+        "missing_NLL": 0.4099845645066939,
+        "pathology_NLL": 0.3943028636276722,
+        "MSE": 0.7893258003812087,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.4401912030420805,
+        "wsi_to_omics_MSE": 0.7893258003812087,
+        "pathology_self_cosine_loss": 0.08014644917688872,
+        "omics_self_MSE": 0.5707189550525263
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.1576950409731541,
+          "C_index": 0.5420560747663551
+        },
+        "reconstructed": {
+          "NLL": 0.9824399074054662,
+          "C_index": 0.5327102803738317
+        },
+        "pathology_only": {
+          "NLL": 0.9529551205965187,
+          "C_index": 0.5352591333899746
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.099927916758714,
+          "C_index": 0.5327102803738317
+        },
+        "reconstruction_MSE": 0.3394882063332357,
+        "missing_gate": [
+          0.24523131549358368,
+          0.24416513741016388,
+          0.24617406725883484,
+          0.25414320826530457
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.6489149946758872
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "observed_NLL": 0.22176289408908864,
+        "missing_NLL": 0.28231063313586147,
+        "pathology_NLL": 0.27122808777188,
+        "MSE": 0.7556117600516269,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3822283117394698,
+        "wsi_to_omics_MSE": 0.7556117600516269,
+        "pathology_self_cosine_loss": 0.05015846302634791,
+        "omics_self_MSE": 0.5764580917985815
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.1989306121348042,
+          "C_index": 0.5225148683092609
+        },
+        "reconstructed": {
+          "NLL": 1.1014314374345822,
+          "C_index": 0.5233644859813084
+        },
+        "pathology_only": {
+          "NLL": 1.0888401551952411,
+          "C_index": 0.5233644859813084
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.1420813817210158,
+          "C_index": 0.5250637213254036
+        },
+        "reconstruction_MSE": 0.2996618304597704,
+        "missing_gate": [
+          0.2450375258922577,
+          0.24319790303707123,
+          0.2459239363670349,
+          0.25438809394836426
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 1.7496463308520953
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "observed_NLL": 0.09504012164267663,
+        "missing_NLL": 0.15723916144404365,
+        "pathology_NLL": 0.15442737373278329,
+        "MSE": 0.7120716791403922,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3308476491978294,
+        "wsi_to_omics_MSE": 0.7120716791403922,
+        "pathology_self_cosine_loss": 0.03803702561478866,
+        "omics_self_MSE": 0.5807389491482785
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.456270714257527,
+          "C_index": 0.5675446049277825
+        },
+        "reconstructed": {
+          "NLL": 1.2851460523903238,
+          "C_index": 0.572642310960068
+        },
+        "pathology_only": {
+          "NLL": 1.2809954590372634,
+          "C_index": 0.5709430756159728
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.3018129494206243,
+          "C_index": 0.5683942225998301
+        },
+        "reconstruction_MSE": 0.2565672613288227,
+        "missing_gate": [
+          0.2448427379131317,
+          0.24290569126605988,
+          0.24585765600204468,
+          0.25462692975997925
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.098843740452689
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "observed_NLL": 0.11419040489157564,
+        "missing_NLL": 0.1373364249685485,
+        "pathology_NLL": 0.13448885742476896,
+        "MSE": 0.6438577535905337,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2646213017011945,
+        "wsi_to_omics_MSE": 0.6438577535905337,
+        "pathology_self_cosine_loss": 0.037148154095599524,
+        "omics_self_MSE": 0.5836154034263209
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.7993026836818302,
+          "C_index": 0.5607476635514018
+        },
+        "reconstructed": {
+          "NLL": 1.4802803677877243,
+          "C_index": 0.5700934579439252
+        },
+        "pathology_only": {
+          "NLL": 1.4422492917479863,
+          "C_index": 0.5734919286321155
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.611815098768545,
+          "C_index": 0.5734919286321155
+        },
+        "reconstruction_MSE": 0.2507014815744601,
+        "missing_gate": [
+          0.2448071539402008,
+          0.24269996583461761,
+          0.2457304298877716,
+          0.25480917096138
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.5394428675756924
+    },
+    {
+      "epoch": 9,
+      "train": {
+        "observed_NLL": 0.210425849590377,
+        "missing_NLL": 0.23412422825410767,
+        "pathology_NLL": 0.22659788606382025,
+        "MSE": 0.7180650375391308,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3438809576787447,
+        "wsi_to_omics_MSE": 0.7180650375391308,
+        "pathology_self_cosine_loss": 0.03712184648764761,
+        "omics_self_MSE": 0.5886940799261394
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.6106388553417414,
+          "C_index": 0.550552251486831
+        },
+        "reconstructed": {
+          "NLL": 1.3799589080684604,
+          "C_index": 0.5539507221750213
+        },
+        "pathology_only": {
+          "NLL": 1.3434641044218762,
+          "C_index": 0.5531011045029737
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.557122628494048,
+          "C_index": 0.5539507221750213
+        },
+        "reconstruction_MSE": 0.28522978193665804,
+        "missing_gate": [
+          0.2442515641450882,
+          0.24244850873947144,
+          0.2454463243484497,
+          0.2549300491809845
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.3006183093759716
+    },
+    {
+      "epoch": 10,
+      "train": {
+        "observed_NLL": 0.10771977024361197,
+        "missing_NLL": 0.12869204115122557,
+        "pathology_NLL": 0.11398231594725267,
+        "MSE": 0.6784284506973467,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3048901401068036,
+        "wsi_to_omics_MSE": 0.6784284506973467,
+        "pathology_self_cosine_loss": 0.032748278818632424,
+        "omics_self_MSE": 0.5937134152964542
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.14155060518829,
+          "C_index": 0.5845369583687341
+        },
+        "reconstructed": {
+          "NLL": 1.5948197036804697,
+          "C_index": 0.622769753610875
+        },
+        "pathology_only": {
+          "NLL": 1.6421736418529054,
+          "C_index": 0.6219201359388276
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.5013367381268516,
+          "C_index": 0.6261682242990654
+        },
+        "reconstruction_MSE": 0.2895033139931528,
+        "missing_gate": [
+          0.24370265007019043,
+          0.24184101819992065,
+          0.24502508342266083,
+          0.2550339996814728
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.938960457028525
+    },
+    {
+      "epoch": 11,
+      "train": {
+        "observed_NLL": 0.16312170721817223,
+        "missing_NLL": 0.2064821077633257,
+        "pathology_NLL": 0.1830027835247548,
+        "MSE": 0.8446483031699532,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.472040461866479,
+        "wsi_to_omics_MSE": 0.8446483031699532,
+        "pathology_self_cosine_loss": 0.031655479418604,
+        "omics_self_MSE": 0.5957366824150085
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.589186568572329,
+          "C_index": 0.6015293118096856
+        },
+        "reconstructed": {
+          "NLL": 1.577728153932516,
+          "C_index": 0.6176720475785896
+        },
+        "pathology_only": {
+          "NLL": 1.5583958990175646,
+          "C_index": 0.6176720475785896
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.6790001011255147,
+          "C_index": 0.6176720475785896
+        },
+        "reconstruction_MSE": 0.39291469948856456,
+        "missing_gate": [
+          0.24217911064624786,
+          0.2403649538755417,
+          0.24471528828144073,
+          0.2551514506340027
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.378050645538587
+    },
+    {
+      "epoch": 12,
+      "train": {
+        "observed_NLL": 0.10299751493240412,
+        "missing_NLL": 0.10288317940246902,
+        "pathology_NLL": 0.09712657198236373,
+        "MSE": 0.7380435231484865,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3784995047669661,
+        "wsi_to_omics_MSE": 0.7380435231484865,
+        "pathology_self_cosine_loss": 0.02966597048859847,
+        "omics_self_MSE": 0.6107900095613379
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 1.9505200113935988,
+          "C_index": 0.546304163126593
+        },
+        "reconstructed": {
+          "NLL": 1.7370309730401257,
+          "C_index": 0.5327102803738317
+        },
+        "pathology_only": {
+          "NLL": 1.6331843832908306,
+          "C_index": 0.5267629566694987
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.1023127759254483,
+          "C_index": 0.5446049277824979
+        },
+        "reconstruction_MSE": 0.42124191906891373,
+        "missing_gate": [
+          0.24174322187900543,
+          0.23922313749790192,
+          0.2443569004535675,
+          0.2553066611289978
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.819035497913662
+    },
+    {
+      "epoch": 13,
+      "train": {
+        "observed_NLL": 0.060034571235423516,
+        "missing_NLL": 0.0593217712686103,
+        "pathology_NLL": 0.05847968280278636,
+        "MSE": 0.7085361025835338,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.345029796424665,
+        "wsi_to_omics_MSE": 0.7085361025835338,
+        "pathology_self_cosine_loss": 0.029039691937597173,
+        "omics_self_MSE": 0.6074540066091638
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.032800820852057,
+          "C_index": 0.5751911639762107
+        },
+        "reconstructed": {
+          "NLL": 1.797334390681616,
+          "C_index": 0.5709430756159728
+        },
+        "pathology_only": {
+          "NLL": 1.776030864729068,
+          "C_index": 0.5862361937128292
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.0166926507759544,
+          "C_index": 0.5386576040781649
+        },
+        "reconstruction_MSE": 0.43732194484848724,
+        "missing_gate": [
+          0.24131181836128235,
+          0.23916415870189667,
+          0.24411541223526,
+          0.25541380047798157
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 2.931468016192865
+    },
+    {
+      "epoch": 14,
+      "train": {
+        "observed_NLL": 0.1183457589251798,
+        "missing_NLL": 0.1117597896954976,
+        "pathology_NLL": 0.09858761002741583,
+        "MSE": 0.7805292010307312,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.4178421936537091,
+        "wsi_to_omics_MSE": 0.7805292010307312,
+        "pathology_self_cosine_loss": 0.029549924950850636,
+        "omics_self_MSE": 0.6077630661035839
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.4691748648032963,
+          "C_index": 0.5055225148683092
+        },
+        "reconstructed": {
+          "NLL": 2.343567249652893,
+          "C_index": 0.5055225148683092
+        },
+        "pathology_only": {
+          "NLL": 2.2871339691324892,
+          "C_index": 0.49022939677145283
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.660266950544492,
+          "C_index": 0.4927782497875956
+        },
+        "reconstruction_MSE": 0.3616131975462562,
+        "missing_gate": [
+          0.2403648942708969,
+          0.23854835331439972,
+          0.24395529925823212,
+          0.25550609827041626
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.640958489629743
+    },
+    {
+      "epoch": 15,
+      "train": {
+        "observed_NLL": 0.07943464265362739,
+        "missing_NLL": 0.11070827636209096,
+        "pathology_NLL": 0.1097974060356041,
+        "MSE": 0.7009717069174114,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3378843727864718,
+        "wsi_to_omics_MSE": 0.7009717069174114,
+        "pathology_self_cosine_loss": 0.026657295854468094,
+        "omics_self_MSE": 0.6102553558977026
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.06360458110209,
+          "C_index": 0.5420560747663551
+        },
+        "reconstructed": {
+          "NLL": 2.005136015362904,
+          "C_index": 0.5556499575191164
+        },
+        "pathology_only": {
+          "NLL": 1.9395922085357726,
+          "C_index": 0.5488530161427357
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.4864891615269924,
+          "C_index": 0.5378079864061173
+        },
+        "reconstruction_MSE": 0.459086217770451,
+        "missing_gate": [
+          0.2399771362543106,
+          0.2379026710987091,
+          0.24398666620254517,
+          0.25557899475097656
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.0661725887835423
+    },
+    {
+      "epoch": 16,
+      "train": {
+        "observed_NLL": 0.06814782599203202,
+        "missing_NLL": 0.07198029032703121,
+        "pathology_NLL": 0.05995063914643221,
+        "MSE": 0.8142489022330234,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.4529886371211003,
+        "wsi_to_omics_MSE": 0.8142489022330234,
+        "pathology_self_cosine_loss": 0.024506885754434687,
+        "omics_self_MSE": 0.6142328444280123
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.111044611298421,
+          "C_index": 0.5573491928632116
+        },
+        "reconstructed": {
+          "NLL": 1.8358402679168229,
+          "C_index": 0.572642310960068
+        },
+        "pathology_only": {
+          "NLL": 1.8293877945818842,
+          "C_index": 0.572642310960068
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 1.8993617591243168,
+          "C_index": 0.5734919286321155
+        },
+        "reconstruction_MSE": 0.3914921456261685,
+        "missing_gate": [
+          0.23934081196784973,
+          0.23676103353500366,
+          0.24408796429634094,
+          0.2556830644607544
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.0289647452568325
+    },
+    {
+      "epoch": 17,
+      "train": {
+        "observed_NLL": 0.046576767470230006,
+        "missing_NLL": 0.046368597029006774,
+        "pathology_NLL": 0.04566031043367203,
+        "MSE": 0.697033952725561,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3334566668460244,
+        "wsi_to_omics_MSE": 0.697033952725561,
+        "pathology_self_cosine_loss": 0.023732326532665052,
+        "omics_self_MSE": 0.6126903844507117
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.342864772993799,
+          "C_index": 0.5794392523364486
+        },
+        "reconstructed": {
+          "NLL": 2.3548648997546016,
+          "C_index": 0.578589634664401
+        },
+        "pathology_only": {
+          "NLL": 2.2415011365518525,
+          "C_index": 0.5845369583687341
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.9375854730115734,
+          "C_index": 0.5649957519116398
+        },
+        "reconstruction_MSE": 0.4178899883439666,
+        "missing_gate": [
+          0.23914538323879242,
+          0.23620963096618652,
+          0.24406497180461884,
+          0.25575992465019226
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.5202972228710996
+    },
+    {
+      "epoch": 18,
+      "train": {
+        "observed_NLL": 0.009058639408881151,
+        "missing_NLL": 0.02089237333922555,
+        "pathology_NLL": 0.015196492135529345,
+        "MSE": 0.7032318711280823,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3428350185093128,
+        "wsi_to_omics_MSE": 0.7032318711280823,
+        "pathology_self_cosine_loss": 0.023758050642515485,
+        "omics_self_MSE": 0.6158451030128881
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.3866215877083334,
+          "C_index": 0.5594732370433305
+        },
+        "reconstructed": {
+          "NLL": 2.1529002744872763,
+          "C_index": 0.5683942225998301
+        },
+        "pathology_only": {
+          "NLL": 2.1403301478513517,
+          "C_index": 0.5700934579439252
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.2144271640836397,
+          "C_index": 0.5768903993203058
+        },
+        "reconstruction_MSE": 0.3274214855934444,
+        "missing_gate": [
+          0.23885248601436615,
+          0.23556740581989288,
+          0.24409790337085724,
+          0.2558392882347107
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.4630717249519716
+    },
+    {
+      "epoch": 19,
+      "train": {
+        "observed_NLL": 0.0038051458192823796,
+        "missing_NLL": 0.009365561419767082,
+        "pathology_NLL": 0.010032211246557142,
+        "MSE": 0.6569992256791968,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2950035114037364,
+        "wsi_to_omics_MSE": 0.6569992256791968,
+        "pathology_self_cosine_loss": 0.02327904418895119,
+        "omics_self_MSE": 0.6147252431041316
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.5105987153217013,
+          "C_index": 0.530161427357689
+        },
+        "reconstructed": {
+          "NLL": 2.299900326499672,
+          "C_index": 0.5556499575191164
+        },
+        "pathology_only": {
+          "NLL": 2.277055813972683,
+          "C_index": 0.5615972812234494
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.408630045049304,
+          "C_index": 0.5615972812234494
+        },
+        "reconstruction_MSE": 0.3288481847236031,
+        "missing_gate": [
+          0.23886238038539886,
+          0.23555901646614075,
+          0.2441059648990631,
+          0.2559146583080292
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.660548878571537
+    },
+    {
+      "epoch": 20,
+      "train": {
+        "observed_NLL": 0.0010756031529844652,
+        "missing_NLL": 0.002003352847072835,
+        "pathology_NLL": 0.002303279917836526,
+        "MSE": 0.6497631371021271,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2869790541498285,
+        "wsi_to_omics_MSE": 0.6497631371021271,
+        "pathology_self_cosine_loss": 0.023162866893567537,
+        "omics_self_MSE": 0.6140530548597637
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.526655998410866,
+          "C_index": 0.546304163126593
+        },
+        "reconstructed": {
+          "NLL": 2.2587521630104614,
+          "C_index": 0.5607476635514018
+        },
+        "pathology_only": {
+          "NLL": 2.2373136647231253,
+          "C_index": 0.5581988105352591
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.3589233727472387,
+          "C_index": 0.5556499575191164
+        },
+        "reconstruction_MSE": 0.30070341045134946,
+        "missing_gate": [
+          0.23887500166893005,
+          0.23552978038787842,
+          0.24414123594760895,
+          0.2559756338596344
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.6560320799160966
+    },
+    {
+      "epoch": 21,
+      "train": {
+        "observed_NLL": 0.0014575417242572019,
+        "missing_NLL": 0.002174581157114038,
+        "pathology_NLL": 0.0022896531640741926,
+        "MSE": 0.6396287522817913,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2747349111657393,
+        "wsi_to_omics_MSE": 0.6396287522817913,
+        "pathology_self_cosine_loss": 0.02195652691941512,
+        "omics_self_MSE": 0.6131496272589031
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.6245169644548794,
+          "C_index": 0.5446049277824979
+        },
+        "reconstructed": {
+          "NLL": 2.359697463378378,
+          "C_index": 0.5492778249787595
+        },
+        "pathology_only": {
+          "NLL": 2.337618756731678,
+          "C_index": 0.5514018691588785
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.4532320078293886,
+          "C_index": 0.546304163126593
+        },
+        "reconstruction_MSE": 0.299154485134702,
+        "missing_gate": [
+          0.23889519274234772,
+          0.23552264273166656,
+          0.2441241294145584,
+          0.2560299336910248
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.8043656961440684
+    },
+    {
+      "epoch": 22,
+      "train": {
+        "observed_NLL": 0.00048100226252388795,
+        "missing_NLL": 0.0018786912036088516,
+        "pathology_NLL": 0.002132988610307956,
+        "MSE": 0.6337524715222811,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.268694309811843,
+        "wsi_to_omics_MSE": 0.6337524715222811,
+        "pathology_self_cosine_loss": 0.021872696123625104,
+        "omics_self_MSE": 0.6130691468715668
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.6407361488741183,
+          "C_index": 0.5378079864061173
+        },
+        "reconstructed": {
+          "NLL": 2.3782152602237097,
+          "C_index": 0.5454545454545454
+        },
+        "pathology_only": {
+          "NLL": 2.3663205980135094,
+          "C_index": 0.5531011045029737
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.471192527408783,
+          "C_index": 0.556499575191164
+        },
+        "reconstruction_MSE": 0.288193619368892,
+        "missing_gate": [
+          0.23890559375286102,
+          0.23551855981349945,
+          0.24412930011749268,
+          0.25607576966285706
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.829843778985973
+    },
+    {
+      "epoch": 23,
+      "train": {
+        "observed_NLL": 0.000657242169453591,
+        "missing_NLL": 0.0018673124455074828,
+        "pathology_NLL": 0.0017809453144620516,
+        "MSE": 0.6369033942097112,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2711681754965531,
+        "wsi_to_omics_MSE": 0.6369033942097112,
+        "pathology_self_cosine_loss": 0.02144389089785124,
+        "omics_self_MSE": 0.6128208872519041
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.6421078979374273,
+          "C_index": 0.5412064570943076
+        },
+        "reconstructed": {
+          "NLL": 2.4087157295319286,
+          "C_index": 0.5522514868309261
+        },
+        "pathology_only": {
+          "NLL": 2.3827625903271374,
+          "C_index": 0.5556499575191164
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.512790632937661,
+          "C_index": 0.5598980458793543
+        },
+        "reconstruction_MSE": 0.34907668554469157,
+        "missing_gate": [
+          0.23890984058380127,
+          0.23546747863292694,
+          0.2441379427909851,
+          0.25610974431037903
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.8464657627033914
+    },
+    {
+      "epoch": 24,
+      "train": {
+        "observed_NLL": 0.000450017889258896,
+        "missing_NLL": 0.0013914471478768207,
+        "pathology_NLL": 0.0015429197513807786,
+        "MSE": 0.6663530563053331,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2999917896170365,
+        "wsi_to_omics_MSE": 0.6663530563053331,
+        "pathology_self_cosine_loss": 0.02140519179795918,
+        "omics_self_MSE": 0.6122335493564606
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.6633789968360815,
+          "C_index": 0.5420560747663551
+        },
+        "reconstructed": {
+          "NLL": 2.429619121473657,
+          "C_index": 0.556499575191164
+        },
+        "pathology_only": {
+          "NLL": 2.4051793744619125,
+          "C_index": 0.5531011045029737
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.6614009715882077,
+          "C_index": 0.5412064570943076
+        },
+        "reconstruction_MSE": 0.2945789212459012,
+        "missing_gate": [
+          0.2389252483844757,
+          0.23542650043964386,
+          0.244145467877388,
+          0.2561402916908264
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.8781885575729103
+    },
+    {
+      "epoch": 25,
+      "train": {
+        "observed_NLL": 0.0006935988738788231,
+        "missing_NLL": 0.001195814375693628,
+        "pathology_NLL": 0.0018017626996305281,
+        "MSE": 0.6382376582998979,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.271547976293062,
+        "wsi_to_omics_MSE": 0.6382376582998979,
+        "pathology_self_cosine_loss": 0.021574974060058594,
+        "omics_self_MSE": 0.6117353470701921
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.6819133902600667,
+          "C_index": 0.5424808836023789
+        },
+        "reconstructed": {
+          "NLL": 2.4864446258108135,
+          "C_index": 0.550552251486831
+        },
+        "pathology_only": {
+          "NLL": 2.411979817288661,
+          "C_index": 0.5598980458793543
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.844732372361308,
+          "C_index": 0.5344095157179269
+        },
+        "reconstruction_MSE": 0.28021522238850594,
+        "missing_gate": [
+          0.23894353210926056,
+          0.235422745347023,
+          0.2441660314798355,
+          0.25617894530296326
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.9251357031654734
+    },
+    {
+      "epoch": 26,
+      "train": {
+        "observed_NLL": 0.0007770720544732811,
+        "missing_NLL": 0.002836419956111058,
+        "pathology_NLL": 0.0026736908344709696,
+        "MSE": 0.6826146103833851,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.3153035860312612,
+        "wsi_to_omics_MSE": 0.6826146103833851,
+        "pathology_self_cosine_loss": 0.02124520038303576,
+        "omics_self_MSE": 0.611443778401927
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.7207790346560023,
+          "C_index": 0.5416312659303314
+        },
+        "reconstructed": {
+          "NLL": 2.4933558712748254,
+          "C_index": 0.5522514868309261
+        },
+        "pathology_only": {
+          "NLL": 2.4447665620958507,
+          "C_index": 0.550552251486831
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.7040946688106713,
+          "C_index": 0.5497026338147833
+        },
+        "reconstruction_MSE": 0.30903437517975507,
+        "missing_gate": [
+          0.238801509141922,
+          0.2354247123003006,
+          0.24417677521705627,
+          0.2562239170074463
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 3.967456970293415
+    },
+    {
+      "epoch": 27,
+      "train": {
+        "observed_NLL": 0.00038165012301760726,
+        "missing_NLL": 0.0007263152950288617,
+        "pathology_NLL": 0.000852551001116808,
+        "MSE": 0.6432675876115498,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2751612412302118,
+        "wsi_to_omics_MSE": 0.6432675876115498,
+        "pathology_self_cosine_loss": 0.020385538276873137,
+        "omics_self_MSE": 0.6115081074990725
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.766970722594763,
+          "C_index": 0.5352591333899746
+        },
+        "reconstructed": {
+          "NLL": 2.5056980272974307,
+          "C_index": 0.5480033984706882
+        },
+        "pathology_only": {
+          "NLL": 2.4902324951619454,
+          "C_index": 0.5454545454545454
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.5801538957431727,
+          "C_index": 0.5573491928632116
+        },
+        "reconstruction_MSE": 0.2940349053395422,
+        "missing_gate": [
+          0.2388085275888443,
+          0.23544736206531525,
+          0.2441849559545517,
+          0.25625813007354736
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 4.019819736243479
+    },
+    {
+      "epoch": 28,
+      "train": {
+        "observed_NLL": 0.0009178688142128522,
+        "missing_NLL": 0.0014481890261537813,
+        "pathology_NLL": 0.0014551225751921791,
+        "MSE": 0.6389509549266413,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2697520726605465,
+        "wsi_to_omics_MSE": 0.6389509549266413,
+        "pathology_self_cosine_loss": 0.01975021236821225,
+        "omics_self_MSE": 0.6110509022286064
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.8262573613029307,
+          "C_index": 0.5297366185216652
+        },
+        "reconstructed": {
+          "NLL": 2.563086939376528,
+          "C_index": 0.5475785896346644
+        },
+        "pathology_only": {
+          "NLL": 2.530638745626318,
+          "C_index": 0.5480033984706882
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.688865130704955,
+          "C_index": 0.5552251486830926
+        },
+        "reconstruction_MSE": 0.2966651191052638,
+        "missing_gate": [
+          0.23882326483726501,
+          0.2354365438222885,
+          0.2441897690296173,
+          0.2562883198261261
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 4.107800830991195
+    },
+    {
+      "epoch": 29,
+      "train": {
+        "observed_NLL": 0.00031576792273905373,
+        "missing_NLL": 0.0007575248233287743,
+        "pathology_NLL": 0.000958254660489681,
+        "MSE": 0.631164833119041,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.262554080862748,
+        "wsi_to_omics_MSE": 0.631164833119041,
+        "pathology_self_cosine_loss": 0.020117610692977905,
+        "omics_self_MSE": 0.6112716370507291
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.9089344131395585,
+          "C_index": 0.530161427357689
+        },
+        "reconstructed": {
+          "NLL": 2.642728244539918,
+          "C_index": 0.5365335598980459
+        },
+        "pathology_only": {
+          "NLL": 2.604523284132249,
+          "C_index": 0.5429056924384027
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.781277649207213,
+          "C_index": 0.5390824129141886
+        },
+        "reconstruction_MSE": 0.29411868456947177,
+        "missing_gate": [
+          0.2388300895690918,
+          0.23544541001319885,
+          0.2441774606704712,
+          0.2563135027885437
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 4.230298535409517
+    },
+    {
+      "epoch": 30,
+      "train": {
+        "observed_NLL": 0.00019090796364420575,
+        "missing_NLL": 0.0004656044001254294,
+        "pathology_NLL": 0.0005461631710898617,
+        "MSE": 0.6280006452610618,
+        "SRO": 0.0,
+        "reconstruction_loss": 1.2588535233547813,
+        "wsi_to_omics_MSE": 0.6280006452610618,
+        "pathology_self_cosine_loss": 0.019870263965506303,
+        "omics_self_MSE": 0.6109826047169534
+      },
+      "sro_weight": 0.0,
+      "validation": {
+        "observed": {
+          "NLL": 2.905183862640015,
+          "C_index": 0.5212404418011894
+        },
+        "reconstructed": {
+          "NLL": 2.6070112661351117,
+          "C_index": 0.5424808836023789
+        },
+        "pathology_only": {
+          "NLL": 2.595485613754191,
+          "C_index": 0.5454545454545454
+        },
+        "unattenuated_reconstruction": {
+          "NLL": 2.6765516434107384,
+          "C_index": 0.5607476635514018
+        },
+        "reconstruction_MSE": 0.28253863732281487,
+        "missing_gate": [
+          0.23883555829524994,
+          0.23544585704803467,
+          0.24418754875659943,
+          0.2563382089138031
+        ]
+      },
+      "observed_plus_weighted_missing_validation_NLL": 4.208689495707571
+    }
+  ],
+  "best": {
+    "epoch": 3,
+    "train": {
+      "observed_NLL": 0.6714751876302456,
+      "missing_NLL": 0.6431949824879044,
+      "pathology_NLL": 0.6226317386486029,
+      "MSE": 0.9712430928882799,
+      "SRO": 0.0,
+      "reconstruction_loss": 1.6209657976501866,
+      "wsi_to_omics_MSE": 0.9712430928882799,
+      "pathology_self_cosine_loss": 0.08956936001777649,
+      "omics_self_MSE": 0.5601533698408228
+    },
+    "sro_weight": 0.0,
+    "validation": {
+      "observed": {
+        "NLL": 0.8239308840868369,
+        "C_index": 0.5675446049277825
+      },
+      "reconstructed": {
+        "NLL": 0.7905279773568556,
+        "C_index": 0.5420560747663551
+      },
+      "pathology_only": {
+        "NLL": 0.7737903918651251,
+        "C_index": 0.5717926932880204
+      },
+      "unattenuated_reconstruction": {
+        "NLL": 1.0189100998186165,
+        "C_index": 0.4970263381478335
+      },
+      "reconstruction_MSE": 0.35201941744277354,
+      "missing_gate": [
+        0.24688223004341125,
+        0.24623893201351166,
+        0.24715299904346466,
+        0.25325366854667664
+      ]
+    },
+    "observed_plus_weighted_missing_validation_NLL": 1.2191948727652648
+  },
+  "last": {
+    "epoch": 30,
+    "train": {
+      "observed_NLL": 0.00019090796364420575,
+      "missing_NLL": 0.0004656044001254294,
+      "pathology_NLL": 0.0005461631710898617,
+      "MSE": 0.6280006452610618,
+      "SRO": 0.0,
+      "reconstruction_loss": 1.2588535233547813,
+      "wsi_to_omics_MSE": 0.6280006452610618,
+      "pathology_self_cosine_loss": 0.019870263965506303,
+      "omics_self_MSE": 0.6109826047169534
+    },
+    "sro_weight": 0.0,
+    "validation": {
+      "observed": {
+        "NLL": 2.905183862640015,
+        "C_index": 0.5212404418011894
+      },
+      "reconstructed": {
+        "NLL": 2.6070112661351117,
+        "C_index": 0.5424808836023789
+      },
+      "pathology_only": {
+        "NLL": 2.595485613754191,
+        "C_index": 0.5454545454545454
+      },
+      "unattenuated_reconstruction": {
+        "NLL": 2.6765516434107384,
+        "C_index": 0.5607476635514018
+      },
+      "reconstruction_MSE": 0.28253863732281487,
+      "missing_gate": [
+        0.23883555829524994,
+        0.23544585704803467,
+        0.24418754875659943,
+        0.2563382089138031
+      ]
+    },
+    "observed_plus_weighted_missing_validation_NLL": 4.208689495707571
+  },
+  "routing_prior_config": null,
+  "initial_shared_parameter_SHA256": "75ac8654c63233799763b34fa9e8e3b09bcf38533cf903601eec883b04240cd3",
+  "full_patch_preflight": {
+    "valid_patch_count": 132871,
+    "elapsed_seconds": 3.5679931030026637,
+    "cuda_peak_bytes": 2864659456,
+    "transport_max_marginal_residual": 1.7881393432617188e-07
+  }
+}

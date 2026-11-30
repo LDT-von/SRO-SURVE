@@ -1,0 +1,78 @@
+{
+  "README.md": {
+    "bytes": 8365,
+    "sha256": "e11dff4fd18b38897ec287c1d57d09e7d23a4579111f06dded6b6fe40731cac4"
+  },
+  "receipts/A0_receipt.json": {
+    "bytes": 45979,
+    "sha256": "fb0d34f48995f7c854eefd018c2ad687f8d474722bdfd385f325d7baa59a292b"
+  },
+  "receipts/A1_receipt.json": {
+    "bytes": 46454,
+    "sha256": "c7612a55caf9ed1d345c8891c42eb449431a3169668d899d09f0bbf66f24635d"
+  },
+  "receipts/A2_receipt.json": {
+    "bytes": 49588,
+    "sha256": "3d68cc43e72014a4c1cec269c83a38afe122f14266e87e6e70db805a0d403238"
+  },
+  "receipts/A3_receipt.json": {
+    "bytes": 46007,
+    "sha256": "9b08545a9594155d935d45d47b246c596344718c910825cb827b5d29053f6c00"
+  },
+  "receipts/B0_receipt.json": {
+    "bytes": 46007,
+    "sha256": "7b5c1d388473c21c289def9a8ee8797a67889d273825a2f936c4e34530f1d7f9"
+  },
+  "receipts/B10_receipt.json": {
+    "bytes": 46482,
+    "sha256": "dc0aa22211d25a91d3c99010721f3b50a50c36a33510f8a2cb7e46a2aa458c1c"
+  },
+  "receipts/B11_receipt.json": {
+    "bytes": 46525,
+    "sha256": "da77721cccf014c343640c2cc432047553dd29d94696d6e1e2132cbdcc140e88"
+  },
+  "receipts/B1_receipt.json": {
+    "bytes": 46067,
+    "sha256": "28c4e0ca9f17e4e308c2e351b60f43aad3b969962b5fb5686f7add006b51233e"
+  },
+  "receipts/B2_receipt.json": {
+    "bytes": 46048,
+    "sha256": "ea5dd51bc0b0f9dca52689f5c25f5ad37ad4f0db3fed763f3bc810cc95dca343"
+  },
+  "receipts/B3_receipt.json": {
+    "bytes": 46067,
+    "sha256": "33bea533c1f11d78cfd31a53162b61cabe7dd5b7275d9144697dba3103153469"
+  },
+  "receipts/B4_receipt.json": {
+    "bytes": 46061,
+    "sha256": "4b591816646b00e4a491176005de8966bb5648d1cbd0d59b02d542e34caff941"
+  },
+  "receipts/B5_receipt.json": {
+    "bytes": 46066,
+    "sha256": "397961a14955873ce24eedd032d4446ba121b1152082e79d44e87ed03455d0e4"
+  },
+  "receipts/B6_receipt.json": {
+    "bytes": 46119,
+    "sha256": "18b11ec58a1171e1263ac1a7a2880079575ab9153ea4bb3c9c9b3d1c24c59f07"
+  },
+  "receipts/B7_receipt.json": {
+    "bytes": 46111,
+    "sha256": "17272a7054fc575e6cf90445d347530674a389613c4503efd9f1230a9af05860"
+  },
+  "receipts/B8_receipt.json": {
+    "bytes": 46499,
+    "sha256": "87aa924a7e50e9541eabab5df542a88a81a42799ea3b829405da0b19d5f6fc04"
+  },
+  "receipts/B9_receipt.json": {
+    "bytes": 46499,
+    "sha256": "db3d320988b922fa9d12f06de10b347eecda2369001ae822cffd77432dfbeccf"
+  },
+  "slot_routing_summary.json": {
+    "bytes": 799355,
+    "sha256": "43215ea1fbfc98bb6a397556d86bc68feb57f6a17f43493b4da45f4beffc8bf0"
+  },
+  "tables/main_table.md": {
+    "bytes": 7244,
+    "sha256": "b691fe7db8bf51bc33ee40acccf439b0f26f7788901dd56d7f9e2c4364748b89"
+  }
+}
