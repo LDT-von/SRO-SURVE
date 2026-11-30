@@ -115,9 +115,12 @@ def _csv_paths(config):
 
 
 def _preparation_config(config):
-    return {name: config[name] for name in ("source_root", "metadata_root", "features_root", "study",
-            "label_col", "signature", "folds", "patches", "encoding_dim")} | {
-            "splits_dir": config.get("splits_dir", "5fold")}
+    result = {name: config[name] for name in ("source_root", "metadata_root", "features_root", "study",
+              "label_col", "signature", "folds", "patches", "encoding_dim")} | {
+              "splits_dir": config.get("splits_dir", "5fold")}
+    if "feature_encoder" in config:
+        result["feature_encoder"] = config["feature_encoder"]
+    return result
 
 
 def _h5_feature_array(handle):

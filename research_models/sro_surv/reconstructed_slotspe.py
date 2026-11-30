@@ -17,6 +17,7 @@ from .slot_pool import SlotRiskPooling
 
 
 _NATIVE_ROOT = Path(__file__).resolve().parents[2] / "third_party" / "SlotSPE"
+EXPERIMENT_ARMS = tuple(f"A{i}" for i in range(4)) + tuple(f"B{i}" for i in range(12))
 
 
 class _SlotReader(MultiHeadSlotAttention):
@@ -62,6 +63,7 @@ class SlotSPEPrediction:
     read_penalties: dict[str, Tensor] = field(default_factory=dict)
     pool_weights: dict[str, Tensor] = field(default_factory=dict)
     reconstruction_terms: dict[str, Tensor] = field(default_factory=dict)
+    pathology_representation_penalty: Optional[Tensor] = None
 
 
 class ReconstructedSlotSPE(nn.Module):
@@ -78,6 +80,7 @@ class ReconstructedSlotSPE(nn.Module):
         self, patch_dim, pathway_sizes, *, width=256, slots=8, iterations=10,
         bins=4, pooling="temporal", uniform_mass=0.2, read_rounds=None,
         sro_margin=0.9, missing_weight_init=0.25, self_reconstruction=True,
+        experiment_arm=None, routing_prior=None, routing_seed=3,
     ):
         super().__init__()
         self.pathway_sizes = tuple(pathway_sizes)
@@ -108,7 +111,21 @@ class ReconstructedSlotSPE(nn.Module):
             nn.Sequential(encoder.SNN_Block(size, width), encoder.SNN_Block(width, width))
             for size in self.pathway_sizes
         )
-        self.pathology_reader = _SlotReader(slots, width, heads=8, iters=iterations)
+        if experiment_arm is not None and experiment_arm not in EXPERIMENT_ARMS:
+            raise ValueError(f"unknown pathology experiment arm: {experiment_arm}")
+        if experiment_arm is not None and slots != 8:
+            raise ValueError("the pathology experiment requires eight slot positions")
+        self.experiment_arm = experiment_arm
+        self.routing_prior = routing_prior
+        self.uses_routing_reader = experiment_arm not in (None, "A0", "A1", "A2")
+        if self.uses_routing_reader:
+            from .pathology_routing import PathologyRoutingReader
+
+            self.pathology_reader = PathologyRoutingReader(
+                slots, width, heads=8, iters=iterations, arm=experiment_arm, seed=routing_seed
+            )
+        else:
+            self.pathology_reader = _SlotReader(slots, width, heads=8, iters=iterations)
         self.omics_reader = _SlotReader(slots, width, heads=8, iters=iterations)
         self.pathology_self_attention = transformer.Transformer(dim=width)
         self.omics_self_attention = transformer.Transformer(dim=width)
@@ -133,22 +150,41 @@ class ReconstructedSlotSPE(nn.Module):
                 width, mode="range_init", num_queries=len(self.pathway_sizes)
             )
 
-    def _read(self, reader, tokens, collect_sro, mask=None, *, noise=None):
+        if experiment_arm == "B11":
+            self.local_risk_residual = nn.Sequential(
+                nn.Linear(width, width, bias=False), nn.GELU(), nn.Linear(width, bins, bias=False)
+            )
+
+    def _read(self, reader, tokens, collect_sro, mask=None, *, noise=None, on_read=None, **options):
         if not collect_sro or not self.read_rounds:
-            return reader(tokens, mask, noise=noise), None
+            return reader(tokens, mask, noise=noise, on_read=on_read, **options), None
 
         valid = mask if mask is not None else torch.ones(
             tokens.shape[:2], dtype=torch.bool, device=tokens.device
         )
         penalties = []
 
-        def on_read(step, weights):
+        def record(step, weights):
+            if on_read is not None:
+                on_read(step, weights)
             if step in self.read_rounds:
                 penalty, _ = slot_read_overlap_loss(weights, valid, self.sro_margin)
                 penalties.append(penalty)
 
-        slots = reader(tokens, mask, on_read=on_read, noise=noise)
+        slots = reader(tokens, mask, on_read=record, noise=noise, **options)
         return slots, torch.stack(penalties).mean()
+
+    def _read_pathology(self, patches, patch_tokens, patch_mask, collect_sro, on_read):
+        options = {}
+        if self.uses_routing_reader:
+            valid = patch_mask
+            if valid is None:
+                valid = torch.ones(patches.shape[:2], dtype=torch.bool, device=patches.device)
+            prior = self.routing_prior(patches, valid) if self.routing_prior is not None else None
+            options.update(raw_features=patches, prior=prior)
+        return self._read(
+            self.pathology_reader, patch_tokens, collect_sro, patch_mask, on_read=on_read, **options
+        )
 
     def _encode_omics(self, omics, batch):
         if len(omics) != len(self.pathway_sizes):
@@ -172,7 +208,8 @@ class ReconstructedSlotSPE(nn.Module):
 
     def forward(
         self, patches, omics=None, patch_mask=None, *, compute_missing=False,
-        collect_sro=False,
+        collect_sro=False, pathology_on_read=None, pathology_on_slots=None,
+        pathology_intervention=None,
     ):
         if patches.ndim != 3 or patches.shape[2] != self.patch_dim or min(patches.shape[:2]) < 1:
             raise ValueError("patches must have shape [B, N, patch_dim] with nonempty bags")
@@ -185,17 +222,45 @@ class ReconstructedSlotSPE(nn.Module):
             patches = patches.masked_fill(~patch_mask.unsqueeze(-1), 0)
 
         patch_tokens = self.patch_encoder(patches)
-        pathology_slots, path_penalty = self._read(
-            self.pathology_reader, patch_tokens, collect_sro, patch_mask
+        pathology_slots, path_penalty = self._read_pathology(
+            patches, patch_tokens, patch_mask, collect_sro, pathology_on_read
         )
+        if pathology_on_slots is not None:
+            pathology_on_slots(pathology_slots)
+        representation_penalty = None
+        if self.experiment_arm == "A2" and self.training:
+            slot_directions = F.normalize(pathology_slots, dim=-1)
+            cosine = slot_directions @ slot_directions.transpose(-2, -1)
+            pairs = torch.triu_indices(cosine.shape[-1], cosine.shape[-1], 1, device=cosine.device)
+            representation_penalty = ((cosine[:, pairs[0], pairs[1]] - 0.90) / 0.10).relu().square().mean()
+
+        if pathology_intervention == "mean":
+            pathology_slots = pathology_slots.mean(dim=1, keepdim=True).expand_as(pathology_slots)
+        elif pathology_intervention == "global":
+            if not self.experiment_arm or not self.experiment_arm.startswith("B"):
+                raise ValueError("global replacement requires an explicit global pathology slot")
+            pathology_slots = pathology_slots[:, :1].expand_as(pathology_slots)
+        elif pathology_intervention is not None and (
+            pathology_intervention != "no_residual" or self.experiment_arm != "B11"
+        ):
+            raise ValueError(f"unsupported pathology intervention: {pathology_intervention}")
+
+        risk_slots = pathology_slots
+        residual = 0.0
+        if self.experiment_arm == "B11":
+            global_slot = pathology_slots[:, :1]
+            risk_slots = global_slot.expand_as(pathology_slots)
+            if pathology_intervention != "no_residual":
+                residual = self.local_risk_residual(pathology_slots[:, 1:] - global_slot).mean(dim=1)
         path_risk, path_weights = self.pathology_pool(
-            self.pathology_self_attention(pathology_slots)
+            self.pathology_self_attention(risk_slots)
         )
-        pathology_logits = self.bias + path_risk
+        pathology_logits = self.bias + path_risk + residual
         result = SlotSPEPrediction(
             logits=pathology_logits,
             pathology_logits=pathology_logits,
             pool_weights={"pathology": path_weights},
+            pathology_representation_penalty=representation_penalty,
         )
         if path_penalty is not None:
             result.read_penalties["pathology"] = path_penalty
@@ -207,7 +272,7 @@ class ReconstructedSlotSPE(nn.Module):
             result.reconstructed_pathways = self._reconstruct_omics(patch_tokens, patch_mask)
             imputed_slots = self.omics_reader(result.reconstructed_pathways, noise=noise)
             imputed_risk, result.pool_weights["reconstructed_omics"] = self._omics_risk(
-                pathology_slots, imputed_slots
+                risk_slots, imputed_slots
             )
             result.unattenuated_missing_logits = result.pathology_logits + imputed_risk
             result.missing_logits = (
@@ -223,7 +288,7 @@ class ReconstructedSlotSPE(nn.Module):
             )
             if omics_penalty is not None:
                 result.read_penalties["omics"] = omics_penalty
-            measured_risk, result.pool_weights["omics"] = self._omics_risk(pathology_slots, omics_slots)
+            measured_risk, result.pool_weights["omics"] = self._omics_risk(risk_slots, omics_slots)
             result.logits = result.pathology_logits + measured_risk
             reconstruct_self = self.training and self.self_reconstruction
             if compute_missing or reconstruct_self:

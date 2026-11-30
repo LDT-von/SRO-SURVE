@@ -2,6 +2,50 @@
 
 以 [SRO-SURVE 基线提交](https://github.com/LDT-von/SRO-SURVE/commit/fdc88e73bc10a9ee21fc356ae31b959ac3462d54) 为起点。5090 端实现并运行下列 16 组，将代码和汇总回执推送到本分支 `codex/blca-slot-routing`。第一轮统一在 fold 0 完成全部方法。
 
+## 5090 快速启动
+
+先在 5090 仓库目录拉取本分支。以下命令使用服务器上的实际 BLCA 文件路径。已有按本分支准备并标记为 UNI 的全量缓存时，可以直接使用该缓存。
+
+```bash
+python -X utf8 -B scripts/prepare_sro_surv.py \
+  --feature-encoder uni \
+  --clinical-csv "$BLCA_CLINICAL_CSV" --rna-csv "$BLCA_RNA_CSV" \
+  --signature-csv "$BLCA_SIGNATURE_CSV" --split-csv "$BLCA_FOLD0_CSV" \
+  --features-root "$BLCA_UNI_FEATURES" --prepare \
+  --output-root local_evidence/blca_uni_fold0
+```
+
+先用合成数据检查服务器环境，示例覆盖 MESH 的训练与评估求解。
+
+```bash
+python -X utf8 -B scripts/run_reconstructed_slotspe.py --smoke --experiment-arm B7
+```
+
+下面每条命令都可独立使用一张卡，两个进程共用缓存和输出根目录，各自写入独立的臂目录。单卡时省略 `--arms`，同一个命令会依次跑完整 16 组。
+
+```bash
+python -X utf8 -B scripts/run_blca_slot_routing_suite.py run \
+  --prepared-root local_evidence/blca_uni_fold0 --suite-root local_evidence/blca_slot_routing \
+  --device cuda:0 --arms A0 A1 A2 A3 B0 B1 B2 B3
+
+python -X utf8 -B scripts/run_blca_slot_routing_suite.py run \
+  --prepared-root local_evidence/blca_uni_fold0 --suite-root local_evidence/blca_slot_routing \
+  --device cuda:1 --arms B4 B5 B6 B7 B8 B9 B10 B11
+```
+
+脚本接着跑时会核对并跳过已完成的臂。若有中途失败的臂，先将失败臂输出另行保留，再重跑该臂。全部完成后，用与训练环境一致的设备汇总并回放检查点。
+
+```bash
+python -X utf8 -B scripts/run_blca_slot_routing_suite.py summarize \
+  --prepared-root local_evidence/blca_uni_fold0 --suite-root local_evidence/blca_slot_routing \
+  --device cuda:0 --output evidence/blca_slot_routing/comparison.json
+
+python -X utf8 -B scripts/run_blca_slot_routing_suite.py legacy-replay \
+  --device cuda:0 --output evidence/blca_slot_routing/legacy_mean_replay.json
+```
+
+`summarize` 验证 30 轮回执、模型初始化、缓存和划分身份后生成 `comparison.json` 和 `comparison.md`。历史冻结回放需要旧五折的本地缓存和 best 检查点，路径沿用历史回放脚本中的映射。由服务器检查发布文件后推送 `evidence/blca_slot_routing/`。
+
 ## 问题
 
 1. 现有 SRO 在用于报分的 best 检查点降低了多少病理槽同读？
