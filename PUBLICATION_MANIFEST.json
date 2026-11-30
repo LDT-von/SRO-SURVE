@@ -1,9 +1,9 @@
 {
   "schema": "sro_surv_publication_v1",
-  "created_at": "2026-11-30T04:29:38+00:00",
-  "remote": "https://github.com/LDT-von/SRO-SURVE.git",
+  "created_at": "2026-11-30T07:50:12+00:00",
+  "remote": "git@github.com:LDT-von/SRO-SURVE.git",
   "branch": "main",
-  "head_commit": "fe8307f2cc12ca4a8bff5a53dcf9a2c9b6814a6a",
+  "head_commit": "c95dd95e19edbfe5f4125e15e1dfd70b7f6600a9",
   "visibility_observed": "public",
   "source_history_not_rewritten": true,
   "contains_patient_cache_or_checkpoints": false,
@@ -17,10 +17,10 @@
       "reason": "model checkpoints and feature files"
     }
   ],
-  "public_files_count": 70,
-  "public_files_bytes": 648822,
-  "evidence_files_count": 8,
-  "evidence_files_bytes": 98021,
+  "public_files_count": 82,
+  "public_files_bytes": 845103,
+  "evidence_files_count": 13,
+  "evidence_files_bytes": 274346,
   "public_files": [
     {
       "path": ".gitattributes",
@@ -48,8 +48,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3886,
-      "sha256": "d6b55d9ad54f2f5b9dde83c0662c4b7abb9b4e957f956880ae4678248a788efb",
+      "bytes": 3970,
+      "sha256": "5dcacb8470d63c7c47e33653d85491b2ae26207543d4cee41c15940b0c735128",
       "source": "tracked_in_this_repository"
     },
     {
@@ -74,6 +74,36 @@
       "path": "configs/sro_surv_v1.json",
       "bytes": 646,
       "sha256": "5a5e7c87726e60f8d471087f4157a0a6c2b82be0805c010bc5bdb2ffc5019e55",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_arms_20261130/README.md",
+      "bytes": 2087,
+      "sha256": "0d44f38dcc0e38419aad1dba718ba4e08cef4324d23fb88ec4bdedd6f97e5502",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_arms_20261130/manifest.json",
+      "bytes": 700,
+      "sha256": "a03a134d1292af43cf980dfc156196c2fc0dc8a33b00a226bbc678afcfda2aec",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_arms_20261130/receipts/cross_only_receipt.json",
+      "bytes": 41824,
+      "sha256": "f1a9ea71c1b9f32c49510725f8fb3ac15b1613e4a07430328112af60d45cf2b6",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_arms_20261130/receipts/three_reconstruction_receipt.json",
+      "bytes": 45191,
+      "sha256": "e51a9fb1dd5351cce03bcf2fe3916b1816fb55cca7eb5b53e5c968dccad0f3f7",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_arms_20261130/reconstruction_arm_comparison.json",
+      "bytes": 86523,
+      "sha256": "80a4b744d30e09838ee4b4cbbf1264303ba2600bcc76df0d88f3b8465ad1279d",
       "source": "tracked_in_this_repository"
     },
     {
@@ -275,15 +305,51 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/check_reconstruction_padding.py",
+      "bytes": 2307,
+      "sha256": "f50666834204d14d9df94590e0380d31f5a011cbf91fea2d6999b9667ee21b6b",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/check_reconstruction_padding_content.py",
+      "bytes": 2880,
+      "sha256": "6f7deddcab1e01ca8a2574691f7da410b31c48be4e0d21e9d11fd6b84efaea3f",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/check_reconstruction_padding_isolated.py",
+      "bytes": 2265,
+      "sha256": "d594a53bd7608ace0c9c79249ce39c7ad8a20d70811ed3a0fbad8690fec86e8a",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/check_reconstruction_padding_lengths.py",
+      "bytes": 2536,
+      "sha256": "efea66e01738e2ef9db78122b4f3dd6d7776b8b798be22bf19e5bf1423f5601e",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/check_scaled16_synthetic.py",
       "bytes": 29836,
       "sha256": "0e811dc208eee722ccb728da6211ff48de352c2ea4c5bcf31fb7ebb0b5f95a0e",
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/check_slot_read_padding_mechanism.py",
+      "bytes": 3011,
+      "sha256": "aa41976524b63c984a64068f523fb4c3ea88bbf7f197188234439aa0c7f9f154",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/check_sro_surv.py",
       "bytes": 3345,
       "sha256": "7ecf96a5eb0b4db00bccba14ca32d1e823e6e52f169a360f981ab7d2602bfbaf",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/compare_reconstruction_arms.py",
+      "bytes": 2931,
+      "sha256": "dcd9b02abbce7fedb476695de72ef23ce49847084fede74568a4ac46d9f34967",
       "source": "tracked_in_this_repository"
     },
     {
@@ -314,6 +380,12 @@
       "path": "scripts/probe_sro_surv.py",
       "bytes": 10490,
       "sha256": "367380d0e3dd7a62134848ff3419c34b14926ed034f754a2086eaf073bc8ee1f",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/publish_reconstruction_arms.py",
+      "bytes": 3942,
+      "sha256": "43e38560d9455f3952d7a5608de2b0742036d7af30078974fea288a73ca56910",
       "source": "tracked_in_this_repository"
     },
     {
