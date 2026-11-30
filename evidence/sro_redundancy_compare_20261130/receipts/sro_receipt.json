@@ -1,0 +1,1155 @@
+{
+  "config": {
+    "schema": "sro_surv_v1",
+    "study": "blca",
+    "fold": 0,
+    "seed": 3,
+    "patches": 4096,
+    "batch_size": 8,
+    "width": 256,
+    "iterations": 10,
+    "bins": 4,
+    "task_epochs": 5,
+    "patience": 35,
+    "task_lr": 0.001,
+    "fixed_task_budget": true,
+    "read_diagnostics": true,
+    "ablation_nll": true,
+    "torch_threads": 4,
+    "device": "cuda:0",
+    "omics_dropout": 0.25,
+    "slot_update_bias": "zero",
+    "reconstruction_heads": "deferred",
+    "slots_per_modality": 8,
+    "read_loss": "sro",
+    "read_loss_modalities": [
+      "p",
+      "g"
+    ],
+    "read_loss_rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "sro_margin": 0.9,
+    "configuration_SHA256": "6d26d8e7e14250962359bfa9361865a2156b7f1b99e8fc197dcf218971ef8c23"
+  },
+  "source_SHA256": {
+    "research_models/common_private_synergy/scaled/engine.py": "18eac78d165fc804fa0d9336971f1862208f19e0e9b5afff10750616e4fd9894",
+    "research_models/common_private_synergy/scaled/role_model.py": "4ede926a0668b131ef3d2d29925b0bcca4f1f87e19201fb348f4a6fdacba6992",
+    "research_models/common_private_synergy/scaled/omics_encoder.py": "b218e49df5d373bf248c38a167f9225892af709162cfb4ea7a7c8392d037be2d",
+    "research_models/common_private_synergy/scaled/adapter.py": "810d48f6a9fa85ca9115261f9a674e89f200744569f48a7ec7e8fae26bd8128e",
+    "research_models/common_private_synergy/components/spread_target.py": "6b789d1b96b30ac4a111207482d803068c590ca2e541f59e68b0c29482e7c2c2",
+    "research_models/common_private_synergy/components/contracts.py": "437f60d9667351d89d174076e5fd3d50abba88fb8d5ae59a196ac6cb70f08cee",
+    "research_models/common_private_synergy/components/role_model.py": "f62d8e651168670e9e4e48edcf04e5f32e47ceaf64bfbe749b1ef19ddec724ad",
+    "research_models/common_private_synergy/components/role_reference.py": "d5ad449251bc8fd9c8eaa4c50a2f2297b7fd83172708d38c789ec5afa4c43da4",
+    "research_models/common_private_synergy/components/slots.py": "6df1c065dc9bc23e7d2261b8ee88394f903e7bad5e6be3878aa31f03a59c0525",
+    "research_models/common_private_synergy/components/losses.py": "9cf45cda80c4564ee7560ac51ce5927690cb8da7ebbc53e3fe56b67ecae455c2",
+    "research_models/common_private_synergy/full_slot_diagnostics.py": "c6f6a45337cf5be5390719b6cfd79c318bde51245d773e2dfd99c725561ce41f",
+    "research_models/common_private_synergy/patient_pilot.py": "12791e5fa3f83690ae98aeb83a31f600885088748f31d78840f3a4cdba8985e3",
+    "research_models/common_private_synergy/patient_pilot_engine.py": "ddaf57da63d0278b2f2d40a6af89e7e7d696a69fb6cc241bfe4f4a4ef6922b7b",
+    "research_models/common_private_synergy/pilot_split.py": "f8a8395576eed476d12cda2f3a77b49049368a187918a47e521a8e2cb1520df1",
+    "scripts/run_sro_surv.py": "de3bc3c19ab0c71ec2b274f1144411fe3cafb7538fe2a44859ad352a579e7fee",
+    "slotspe_proof/slot_diversity_losses.py": "c3d70eb6856614dce872763f58462648d30ecf0e51a6a072f8b3464e8ea1560c",
+    "slotspe_proof/patient.py": "8390698ba93e4b9a7635e02b255dfb9f8a1dd35542a08124470a402ed7b97a59",
+    "research_models/sro_surv/__init__.py": "a2d3815f3e3c6e6f0943e516fca40016b314da5fbe7b2f9985ed0fd760e3be50",
+    "research_models/sro_surv/engine.py": "66b179d5beddd092ccc5baf00889875392ad326b56bcd500acac485bf2fdb591",
+    "research_models/sro_surv/model.py": "4c6955b2f587c51c371bc38dccaf4450bf3b234272d823da4d5aec4534b0ae12",
+    "research_models/sro_surv/duplicate_pair.py": "416ab5bb5d68c7788d09ae9fa25a0c56d4f17cf22a710c6d8a912a6468470a1c",
+    "research_models/sro_surv/risk_direction.py": "4ddab7e2121852e933eca124625fcb1440597a3a4bad27b91c8a924d096d396f"
+  },
+  "epoch_logs": [
+    {
+      "epoch": 1,
+      "C_index": 0.6737468139337298,
+      "NLL": 0.7368163669555723,
+      "validation": {
+        "read_trace": {
+          "p": {
+            "1": {
+              "read_BC": 0.274218770096989,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.4914939702813973,
+              "slot_cosine": 0.39022314267303254
+            },
+            "5": {
+              "read_BC": 0.47005419992167685,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.5694947655934145,
+              "slot_cosine": 0.5458198352821023
+            },
+            "10": {
+              "read_BC": 0.5128165506062904,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.5849010574638875,
+              "slot_cosine": 0.5931067755166054
+            }
+          },
+          "g": {
+            "1": {
+              "read_BC": 0.5532900927395652,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.4659550243407001,
+              "slot_cosine": 0.35237932732868266
+            },
+            "5": {
+              "read_BC": 0.7757934118408252,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.5043325756798125,
+              "slot_cosine": 0.505495884131816
+            },
+            "10": {
+              "read_BC": 0.7778148639293168,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.5042937221105861,
+              "slot_cosine": 0.5084508104736926
+            }
+          }
+        },
+        "NLL": 0.7368163669555723,
+        "C_index": 0.6737468139337298,
+        "slots": {
+          "p": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 8.591677055979137,
+            "mean_norm_by_slot": [
+              8.382329218655752,
+              8.280538353392387,
+              8.603264460905718,
+              8.780005258034832,
+              8.843387404639477,
+              8.30899314185922,
+              9.027926781153353,
+              8.50697182919236
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.5265410834628207,
+            "across_patient_std_rms_by_slot": [
+              0.5125395713981646,
+              0.5163650787502774,
+              0.510246626601692,
+              0.5474076658802038,
+              0.5300004577761561,
+              0.5180844363839473,
+              0.5475165333644582,
+              0.5287166522773366
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              8.222429532905013,
+              8.583242799245948,
+              8.665969550132198,
+              7.208338340422753,
+              8.294458423086967,
+              7.785346299581488,
+              7.881667188002607,
+              7.76355932124512
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.5931067755166053,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.34512442287316897,
+            "pair_status": "computed"
+          },
+          "g": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 10.747029317279763,
+            "mean_norm_by_slot": [
+              11.36886944047323,
+              11.358849627509963,
+              11.07924800330323,
+              11.084217389830423,
+              11.151726464670555,
+              11.397231960476939,
+              7.515683750014465,
+              11.020407901959294
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.06857053033114666,
+            "across_patient_std_rms_by_slot": [
+              0.02822683689864006,
+              0.028210406223415554,
+              0.0282055876299791,
+              0.028493652558295977,
+              0.028565649174106627,
+              0.028225050545283212,
+              0.10500706052813359,
+              0.14756755651944203
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              1.2500314648580495,
+              1.2436134791879379,
+              1.285023540220388,
+              1.235650063457796,
+              1.2476633680636025,
+              1.2685497578096985,
+              1.1354506071033992,
+              1.1081752698636385
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.5084508104736926,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.7458462375205912,
+            "pair_status": "computed"
+          }
+        },
+        "readout_deletion_delta_NLL": {
+          "p": [
+            -0.006796874463252524,
+            0.000646726385262483,
+            -0.022824341095698194,
+            -0.005883592480854346,
+            0.0003969782963402414,
+            -0.008271921991861088,
+            -0.00772525514720697,
+            0.002397247920110802
+          ],
+          "g": [
+            0.00910460419617943,
+            0.00881849074035711,
+            0.007649481749531282,
+            0.007146276838232546,
+            0.007540079864765945,
+            0.010022330167593779,
+            0.03266271050470903,
+            0.01527635162979903
+          ]
+        }
+      },
+      "train_NLL": 0.9874279867584974,
+      "train_read_loss": 0.9535947703927166,
+      "train_read_loss_by_modality": {
+        "p": 0.29986919462209766,
+        "g": 0.6537255757706191
+      },
+      "read_loss_weight": 0.020000000000000004
+    },
+    {
+      "epoch": 2,
+      "C_index": 0.5573491928632116,
+      "NLL": 0.8101763336846004,
+      "validation": {
+        "read_trace": {
+          "p": {
+            "1": {
+              "read_BC": 0.06397413927821273,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.24672698999410245,
+              "slot_cosine": 0.1983234380049857
+            },
+            "5": {
+              "read_BC": 0.2664718785307169,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.44426217627416464,
+              "slot_cosine": 0.4989459150738909
+            },
+            "10": {
+              "read_BC": 0.3248150403009838,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.4872211396046036,
+              "slot_cosine": 0.5596838268496185
+            }
+          },
+          "g": {
+            "1": {
+              "read_BC": 0.39222558857688616,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.220412779938386,
+              "slot_cosine": 0.19003334550477724
+            },
+            "5": {
+              "read_BC": 0.48149028124514837,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.12413478598946566,
+              "slot_cosine": 0.13959410614847825
+            },
+            "10": {
+              "read_BC": 0.49438599375515113,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.11877563217324826,
+              "slot_cosine": 0.1252190249625081
+            }
+          }
+        },
+        "NLL": 0.8101763336846004,
+        "C_index": 0.5573491928632116,
+        "slots": {
+          "p": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 11.258846110765445,
+            "mean_norm_by_slot": [
+              11.08890883229056,
+              11.18068531882618,
+              11.483418170933279,
+              11.165547705966649,
+              11.420915421862842,
+              11.19163839541627,
+              11.083588031776467,
+              11.456067009051303
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.6267913271694345,
+            "across_patient_std_rms_by_slot": [
+              0.6476662681439544,
+              0.6289751049372525,
+              0.6331397209066908,
+              0.626452219512638,
+              0.6239891079803765,
+              0.6199710915366924,
+              0.6190145861253888,
+              0.61452726255129
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              10.907838616454766,
+              12.323513329975414,
+              10.869894194565928,
+              12.175401874126477,
+              12.45205807194685,
+              12.294588600166549,
+              12.93928695058275,
+              13.08879101377694
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.5596838268496186,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.19386402459889576,
+            "pair_status": "computed"
+          },
+          "g": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 9.36422882508793,
+            "mean_norm_by_slot": [
+              9.116426512922567,
+              12.771399486088258,
+              6.631019070836313,
+              11.026049512140242,
+              6.8728497305959,
+              10.40700275053686,
+              10.977191571092114,
+              7.111891966491184
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.1601790356285678,
+            "across_patient_std_rms_by_slot": [
+              0.06322330335771252,
+              0.02363659213794948,
+              0.4100530331228633,
+              0.09460764013011422,
+              0.07759472698315131,
+              0.06129116538348366,
+              0.08679353165651808,
+              0.07935963566266731
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              1.133888229583077,
+              1.2950376897884457,
+              1.0400432408051075,
+              1.2821257028490853,
+              1.217485717244775,
+              1.1408354953180941,
+              1.248796426706662,
+              1.2282256217085332
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.1252190249625081,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.35139258631999865,
+            "pair_status": "computed"
+          }
+        },
+        "readout_deletion_delta_NLL": {
+          "p": [
+            -0.021025415825390165,
+            -0.003534107569746667,
+            -0.005224360748047707,
+            0.005038462055873726,
+            -0.013689464577531969,
+            -0.010055496388054658,
+            -0.00223160901375609,
+            -0.02424743191040782
+          ],
+          "g": [
+            0.007508530469051757,
+            1.047730378057509,
+            0.0109241388650102,
+            -0.016265138839709335,
+            0.004063260050380544,
+            0.016613957073158818,
+            -0.020961159757543812,
+            0.004213063964815051
+          ]
+        }
+      },
+      "train_NLL": 0.5730202720608946,
+      "train_read_loss": 0.3501458548603771,
+      "train_read_loss_by_modality": {
+        "p": 0.04154833634098089,
+        "g": 0.30859751851939626
+      },
+      "read_loss_weight": 0.04000000000000001
+    },
+    {
+      "epoch": 3,
+      "C_index": 0.6346644010195412,
+      "NLL": 0.7259126489377724,
+      "validation": {
+        "read_trace": {
+          "p": {
+            "1": {
+              "read_BC": 0.05168247872875836,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.23728382642289922,
+              "slot_cosine": 0.19041752358044214
+            },
+            "5": {
+              "read_BC": 0.0973652597186594,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.3128501360200324,
+              "slot_cosine": 0.27823924712013015
+            },
+            "10": {
+              "read_BC": 0.11497030131013644,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.3569804508782191,
+              "slot_cosine": 0.3174527102423101
+            }
+          },
+          "g": {
+            "1": {
+              "read_BC": 0.35538668313563615,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.47646879695792893,
+              "slot_cosine": 0.48329689999412256
+            },
+            "5": {
+              "read_BC": 0.561435639894878,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.5038074045502078,
+              "slot_cosine": 0.5035112623716181
+            },
+            "10": {
+              "read_BC": 0.5725899177414568,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.503816792932146,
+              "slot_cosine": 0.5024476653833392
+            }
+          }
+        },
+        "NLL": 0.7259126489377724,
+        "C_index": 0.6346644010195412,
+        "slots": {
+          "p": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 12.508705672049338,
+            "mean_norm_by_slot": [
+              11.751072998164592,
+              12.397220413881936,
+              12.759326806824987,
+              12.4978185160834,
+              12.338974482969835,
+              12.655085185126651,
+              12.952282257666045,
+              12.717864715677266
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.6920129494566221,
+            "across_patient_std_rms_by_slot": [
+              0.6058996924878715,
+              0.6977075580750804,
+              0.7469470924634026,
+              0.6974902888653808,
+              0.7099753060673358,
+              0.6626130223975006,
+              0.7294106186837128,
+              0.6764330258403114
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              15.854218293351922,
+              14.807578847226411,
+              12.957155632823769,
+              10.030855931034495,
+              13.27454804123481,
+              11.009651607327825,
+              10.101586075730106,
+              7.5653915283466695
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.31745271024231003,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.059140309816416145,
+            "pair_status": "computed"
+          },
+          "g": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 11.867130508504548,
+            "mean_norm_by_slot": [
+              11.807962576899916,
+              13.564374306172645,
+              10.20769135532398,
+              10.114328702710642,
+              10.78501521764746,
+              13.44326759962947,
+              11.660846017358612,
+              13.35355829229365
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.10110404169498824,
+            "across_patient_std_rms_by_slot": [
+              0.10259114870790705,
+              0.017531954113985317,
+              0.09676145641696429,
+              0.09691798092870225,
+              0.18974815380162968,
+              0.029420140096310013,
+              0.11688890425695145,
+              0.04068301660644168
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              1.1057685439718767,
+              1.6005218322673926,
+              1.150775808333993,
+              1.1713150239661743,
+              1.3496023395813916,
+              1.7655858105925355,
+              1.2889061504641957,
+              1.427485375812538
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.5024476653833392,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.4036779999389468,
+            "pair_status": "computed"
+          }
+        },
+        "readout_deletion_delta_NLL": {
+          "p": [
+            0.012024158406041601,
+            0.006764853603419318,
+            -0.010565136547787247,
+            -0.005006312059884727,
+            -0.0005762252709683163,
+            -0.006475455848773411,
+            0.0026648561367295944,
+            0.0072985029180103675
+          ],
+          "g": [
+            0.010161612653349214,
+            0.48921372291995163,
+            0.0028952412523938795,
+            0.002787471994524962,
+            0.01922977297045304,
+            0.186449448211265,
+            0.10994881629214392,
+            0.11505658559164021
+          ]
+        }
+      },
+      "train_NLL": 0.5287740612292208,
+      "train_read_loss": 0.13603386806337653,
+      "train_read_loss_by_modality": {
+        "p": 0.004740212574546875,
+        "g": 0.13129365548882968
+      },
+      "read_loss_weight": 0.06
+    },
+    {
+      "epoch": 4,
+      "C_index": 0.6006796941376381,
+      "NLL": 0.7609969109454516,
+      "validation": {
+        "read_trace": {
+          "p": {
+            "1": {
+              "read_BC": 0.051149192607383216,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.2030791960356089,
+              "slot_cosine": 0.17291381514775073
+            },
+            "5": {
+              "read_BC": 0.10033301121167833,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.2904299461289608,
+              "slot_cosine": 0.27906331705304077
+            },
+            "10": {
+              "read_BC": 0.11243068016418291,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.3096740540187461,
+              "slot_cosine": 0.3086672935378916
+            }
+          },
+          "g": {
+            "1": {
+              "read_BC": 0.25053090687397495,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.17135845189139692,
+              "slot_cosine": 0.18629520681698708
+            },
+            "5": {
+              "read_BC": 0.610294218148978,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.5125538533900288,
+              "slot_cosine": 0.5278608463440051
+            },
+            "10": {
+              "read_BC": 0.6440024915896213,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.5058329237317166,
+              "slot_cosine": 0.5294389797327841
+            }
+          }
+        },
+        "NLL": 0.7609969109454516,
+        "C_index": 0.6006796941376381,
+        "slots": {
+          "p": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 13.007171753267514,
+            "mean_norm_by_slot": [
+              12.650452010718016,
+              13.242474084423058,
+              13.298704458593749,
+              12.533508671674685,
+              12.886827761402472,
+              13.132533158488453,
+              12.947896930294363,
+              13.364976950545332
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.7000007937091532,
+            "across_patient_std_rms_by_slot": [
+              0.6463253658380647,
+              0.7301772792846785,
+              0.7070156309622246,
+              0.6446021092344895,
+              0.6494812873413849,
+              0.7427644972907456,
+              0.7215951011246811,
+              0.7480013630832979
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              21.998248067664733,
+              15.381408199549309,
+              20.40188182779149,
+              21.265901613473225,
+              22.121837193577107,
+              17.643326464202964,
+              19.216969514576135,
+              17.74840074080616
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.3086672935378917,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.0560984830553742,
+            "pair_status": "computed"
+          },
+          "g": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 11.691527471733245,
+            "mean_norm_by_slot": [
+              11.692065765593163,
+              12.016099153682324,
+              10.65420787782959,
+              11.744672202305281,
+              11.924721012802094,
+              11.87983108261219,
+              12.437100769924156,
+              11.18352190911717
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.14120364251511935,
+            "across_patient_std_rms_by_slot": [
+              0.12766424093173348,
+              0.09432874482509289,
+              0.16399694024792336,
+              0.12499995289452337,
+              0.09161129063930716,
+              0.1044916130072418,
+              0.2041280491663043,
+              0.1755343496616483
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              1.67359686378395,
+              3.088900493885123,
+              1.5531498719294357,
+              1.7378787720008069,
+              1.9875187689902325,
+              1.96267571152684,
+              1.6261743049366646,
+              1.4548184245983005
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.5294389797327841,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.49302812273907126,
+            "pair_status": "computed"
+          }
+        },
+        "readout_deletion_delta_NLL": {
+          "p": [
+            -0.005118126971581645,
+            -0.00664593702277886,
+            0.0027446266222198677,
+            0.016496097740304586,
+            0.01719103477709295,
+            0.0016337287238366016,
+            -0.00951839102083858,
+            0.0052269380894536
+          ],
+          "g": [
+            0.05479675705106172,
+            0.38760554273764763,
+            0.0015609754407841828,
+            0.02587324143691618,
+            0.2061089180748885,
+            0.08181849310766005,
+            0.14440161325952708,
+            0.07509567465807415
+          ]
+        }
+      },
+      "train_NLL": 0.5336904769790783,
+      "train_read_loss": 0.09021756861213276,
+      "train_read_loss_by_modality": {
+        "p": 0.003837801038709682,
+        "g": 0.08637976757342307
+      },
+      "read_loss_weight": 0.08000000000000002
+    },
+    {
+      "epoch": 5,
+      "C_index": 0.5700934579439252,
+      "NLL": 0.7680446612774128,
+      "validation": {
+        "read_trace": {
+          "p": {
+            "1": {
+              "read_BC": 0.06150934122044286,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.21975396804125957,
+              "slot_cosine": 0.18579600647640987
+            },
+            "5": {
+              "read_BC": 0.06013985819503865,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.2818500870075156,
+              "slot_cosine": 0.28334068797718054
+            },
+            "10": {
+              "read_BC": 0.07145593394153982,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 3855.315789473684,
+              "message_cosine": 0.33138353722138886,
+              "slot_cosine": 0.3169926759187885
+            }
+          },
+          "g": {
+            "1": {
+              "read_BC": 0.06846581099765346,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": -0.044270942515456976,
+              "slot_cosine": 0.10866318095167334
+            },
+            "5": {
+              "read_BC": 0.13259141564810484,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": -0.004302053882198664,
+              "slot_cosine": 0.3626414509017041
+            },
+            "10": {
+              "read_BC": 0.15713834552386582,
+              "message_cosine_pairs": 2128.0,
+              "slot_cosine_pairs": 2128.0,
+              "mean_real_tokens": 329.0,
+              "message_cosine": 0.01715514338486651,
+              "slot_cosine": 0.39215812612446277
+            }
+          }
+        },
+        "NLL": 0.7680446612774128,
+        "C_index": 0.5700934579439252,
+        "slots": {
+          "p": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 13.315061013071842,
+            "mean_norm_by_slot": [
+              13.667467477211389,
+              13.46358252627864,
+              13.417132114260532,
+              12.041622404162709,
+              13.384014757545886,
+              13.49735771669719,
+              13.389309329566652,
+              13.660001778851736
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.7473159262032074,
+            "across_patient_std_rms_by_slot": [
+              0.7931685435191744,
+              0.7807791025251061,
+              0.7480350340608258,
+              0.5845112123772097,
+              0.7677554019215853,
+              0.7692313362985641,
+              0.7333151177428348,
+              0.7803783477754425
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              20.837564249240724,
+              17.580946818819278,
+              17.848189758612225,
+              21.17157451531113,
+              20.75055855690898,
+              17.730789906468246,
+              22.024048387487987,
+              21.617039241447813
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.3169926759187885,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.030996540235743303,
+            "pair_status": "computed"
+          },
+          "g": {
+            "patients": 76,
+            "slots": 8,
+            "width": 256,
+            "mean_norm": 11.480427524079744,
+            "mean_norm_by_slot": [
+              11.106249661894958,
+              11.84965210801557,
+              11.475830721864611,
+              11.28013676155317,
+              11.708841241820034,
+              11.69888844287432,
+              11.156663285113277,
+              11.567157969502
+            ],
+            "zero_slot_fraction": 0.0,
+            "zero_fraction_by_slot": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "across_patient_std_rms": 0.5399369766216268,
+            "across_patient_std_rms_by_slot": [
+              0.5281136102508381,
+              0.5633929425636246,
+              0.5356695779916923,
+              0.5281870308420796,
+              0.5564870770823046,
+              0.5559474296087233,
+              0.5163442522568659,
+              0.533525708941309
+            ],
+            "centered_patient_effective_rank_by_slot": [
+              7.914509044235345,
+              7.071320896014295,
+              7.319086341233974,
+              7.836149302877251,
+              7.375007615667977,
+              6.337754995176246,
+              7.732521743525501,
+              8.109518427145268
+            ],
+            "effective_rank_tolerance": "eps64 * max(patients,width) * uncentered Frobenius norm",
+            "patient_rank_upper_bound": 75,
+            "pair_cosine_mean": 0.39215812612446277,
+            "pair_cosine_undefined_count": 0,
+            "read_overlap_mean": 0.07467695762880654,
+            "pair_status": "computed"
+          }
+        },
+        "readout_deletion_delta_NLL": {
+          "p": [
+            0.009032085399503615,
+            0.015451235644719244,
+            0.01303142635847635,
+            0.00541312001558979,
+            0.01358243738815587,
+            0.007046897898060545,
+            0.011407717859021468,
+            0.0032502586332020704
+          ],
+          "g": [
+            0.06499748169517379,
+            0.3244308612493003,
+            0.11337934665660833,
+            0.08849954130208249,
+            0.2695980971391743,
+            0.016182936699883348,
+            0.06664910492879082,
+            0.1205730824159033
+          ]
+        }
+      },
+      "train_NLL": 0.5927610896571716,
+      "train_read_loss": 0.03263169187716416,
+      "train_read_loss_by_modality": {
+        "p": 0.005914607657034332,
+        "g": 0.026717084220129826
+      },
+      "read_loss_weight": 0.1
+    }
+  ],
+  "best": {
+    "epoch": 1,
+    "C_index": 0.6737468139337298,
+    "NLL": 0.7368163669555723
+  },
+  "last": {
+    "epoch": 5,
+    "C_index": 0.5700934579439252,
+    "NLL": 0.7680446612774128
+  },
+  "model_parameters": 25819176,
+  "omics_encoder_parameters": 24169984,
+  "slot_budget": {
+    "p": 8,
+    "g": 8
+  },
+  "scope": "development validation",
+  "status": "completed",
+  "split_identity": {
+    "schema": "pilot_explicit_split_v1",
+    "folds": {
+      "0": {
+        "requested": {
+          "path": "/data1/SRO-SURVE/local_evidence/blca_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "realpath": "/data1/SRO-SURVE/local_evidence/blca_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "sha256": "cec9aa164adc443f589f31c8debac7f2625d45c1efce3499a40ba3ebefad8ba8"
+        },
+        "actual": {
+          "path": "/data1/SRO-SURVE/local_evidence/blca_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "realpath": "/data1/SRO-SURVE/local_evidence/blca_f0_prepared/metadata/splits/5fold_uni2h/blca/fold_0.csv",
+          "sha256": "cec9aa164adc443f589f31c8debac7f2625d45c1efce3499a40ba3ebefad8ba8"
+        },
+        "groups": {
+          "train": {
+            "requested": {
+              "count": 304,
+              "set_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653",
+              "order_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653"
+            },
+            "retained": {
+              "count": 304,
+              "set_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653",
+              "order_sha256": "381682de01f2dfc93df1816d7fd37a8e7d46a7e75bb8b37afa61ba22fd584653"
+            },
+            "excluded": {
+              "count": 0,
+              "set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "order_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            "excluded_reasons": {}
+          },
+          "val": {
+            "requested": {
+              "count": 76,
+              "set_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca",
+              "order_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca"
+            },
+            "retained": {
+              "count": 76,
+              "set_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca",
+              "order_sha256": "a9307a26e635eb0f47e031d8e71332b891e0b5d8ae0fce56cdc6b4149d0227ca"
+            },
+            "excluded": {
+              "count": 0,
+              "set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "order_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            },
+            "excluded_reasons": {}
+          }
+        }
+      }
+    },
+    "identity_sha256": "3eba614570c5748ebdb3962385befc3ce1fc107f78fa9bcf406e4fecc9aa24db"
+  },
+  "checkpoint_reload_verified": true
+}

@@ -18,7 +18,11 @@ The first command prints the configuration. The second runs a small synthetic in
 - Shared runtime and original SlotSPE source: `research_models/common_private_synergy/`, `slotspe_proof/`, and `third_party/SlotSPE/`
 - Python dependencies: `requirements-audit.txt`. Use a compatible existing PyTorch environment.
 
-Patient execution is opt-in via `--run --prepared-root <existing-prepared-directory> --output-root <fresh-directory>`. The prepared directory and source referenced by its configuration must be available and pass the recorded split and source checks. Run outputs must be kept inside this project's ignored `local_evidence/`. This package contains source and configuration files only. Use the source attribution in `NOTICE.md`. `SOURCE_SNAPSHOT.json` records export provenance and SHA-256 checksums.
+Patient execution is opt-in via `--run --prepared-root <existing-prepared-directory> --output-root <fresh-directory>`. The prepared directory and source referenced by its configuration must be available and pass the recorded split and source checks. Run outputs must be kept inside this project's ignored `local_evidence/`. Use the source attribution in `NOTICE.md`. `SOURCE_SNAPSHOT.json` records export provenance and SHA-256 checksums.
+
+Published run artifacts live in `evidence/`. Each subdirectory carries the metric report, the arm configurations, the run summaries and the full per-epoch receipts. Model checkpoints and prepared patient caches are excluded by `.gitignore` and are not published.
+
+- Published redundancy comparison: `evidence/sro_redundancy_compare_20261130/`
 
 The synthetic check verifies the implementation. The numbered experiments describe which behaviors were observed and which require patient validation.
 

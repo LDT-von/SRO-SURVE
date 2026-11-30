@@ -1,0 +1,21 @@
+{
+  "status": "completed",
+  "best": {
+    "epoch": 1,
+    "C_index": 0.6737468139337298,
+    "NLL": 0.7368163669555723
+  },
+  "last": {
+    "epoch": 5,
+    "C_index": 0.5700934579439252,
+    "NLL": 0.7680446612774128
+  },
+  "total_epochs": 5,
+  "model_parameters": 25819176,
+  "omics_encoder_parameters": 24169984,
+  "slot_budget": {
+    "p": 8,
+    "g": 8
+  },
+  "scope": "development validation"
+}

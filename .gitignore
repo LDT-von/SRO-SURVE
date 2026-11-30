@@ -1,5 +1,13 @@
-local_evidence/
+# Local evidence, patient inputs, raw predictions, checkpoints and original downloads
+/local_evidence/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .venv/
+
+# Model checkpoints and prepared patient caches never enter the repository
+*.pt
+*.pth
+*.npz
+*.h5
+*.hdf5
