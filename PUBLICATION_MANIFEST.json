@@ -1,9 +1,9 @@
 {
   "schema": "sro_surv_publication_v1",
-  "created_at": "2026-11-30T07:50:12+00:00",
+  "created_at": "2026-11-30T11:01:44+00:00",
   "remote": "git@github.com:LDT-von/SRO-SURVE.git",
   "branch": "main",
-  "head_commit": "c95dd95e19edbfe5f4125e15e1dfd70b7f6600a9",
+  "head_commit": "c2fe4aba4c5fcd10bf844a606ac980137a7c3b7e",
   "visibility_observed": "public",
   "source_history_not_rewritten": true,
   "contains_patient_cache_or_checkpoints": false,
@@ -17,10 +17,10 @@
       "reason": "model checkpoints and feature files"
     }
   ],
-  "public_files_count": 82,
-  "public_files_bytes": 845103,
-  "evidence_files_count": 13,
-  "evidence_files_bytes": 274346,
+  "public_files_count": 94,
+  "public_files_bytes": 1341049,
+  "evidence_files_count": 21,
+  "evidence_files_bytes": 754405,
   "public_files": [
     {
       "path": ".gitattributes",
@@ -48,8 +48,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3970,
-      "sha256": "5dcacb8470d63c7c47e33653d85491b2ae26207543d4cee41c15940b0c735128",
+      "bytes": 4061,
+      "sha256": "f1cfded3ea98d3be6cb779f42b57183913b2f3332b70ff9df3855b96343d962b",
       "source": "tracked_in_this_repository"
     },
     {
@@ -104,6 +104,54 @@
       "path": "evidence/reconstruction_arms_20261130/reconstruction_arm_comparison.json",
       "bytes": 86523,
       "sha256": "80a4b744d30e09838ee4b4cbbf1264303ba2600bcc76df0d88f3b8465ad1279d",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/README.md",
+      "bytes": 3457,
+      "sha256": "d42e5276e3e6ab80873edcc3155e3ff0efbfbcb139161de2cd4957195db576ab",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/fivefold_summary.json",
+      "bytes": 210088,
+      "sha256": "75d9cf61ec1b7c460ea0017e6a6551e6efd976d2013fb0d61aa65660c9d6141f",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/manifest.json",
+      "bytes": 1091,
+      "sha256": "261dee1d4fffe48f7e5a470f20fbe98ab756b80e7ac67a8ac2cde96a29f8dc55",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/receipts/fold0_receipt.json",
+      "bytes": 45191,
+      "sha256": "e51a9fb1dd5351cce03bcf2fe3916b1816fb55cca7eb5b53e5c968dccad0f3f7",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/receipts/fold1_receipt.json",
+      "bytes": 55093,
+      "sha256": "12e7c20d7494a281b136167bd34e6b1d2b0c5a1d7bf39d65300350d9c5ab9932",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/receipts/fold2_receipt.json",
+      "bytes": 55029,
+      "sha256": "b0f66063c010e86a501596866ac450847da2bce1f510d20a323d2ed688999b99",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/receipts/fold3_receipt.json",
+      "bytes": 55073,
+      "sha256": "f83dbcd859ea573a7c3b9a94492dd3d5bd8337096dbffa6bf189c3a74b15ff27",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/reconstruction_fivefold_20261130/receipts/fold4_receipt.json",
+      "bytes": 55037,
+      "sha256": "b3289d276b597a7c3e1d7c77e4a3da466253d6c7e6e9c6f915579311c2cd56e2",
       "source": "tracked_in_this_repository"
     },
     {
@@ -377,9 +425,21 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/prepare_sro_surv_folds.py",
+      "bytes": 4318,
+      "sha256": "e0a9b8e2ca326b83962449b330519ef2bddea819a3cc1032fbf3583887f47dde",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/probe_sro_surv.py",
       "bytes": 10490,
       "sha256": "367380d0e3dd7a62134848ff3419c34b14926ed034f754a2086eaf073bc8ee1f",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/publish_fivefold_summary.py",
+      "bytes": 5570,
+      "sha256": "a67963c2f0bfd54012d206d0370f60fc5f415b22714f3ac0ffedc2998e65afcc",
       "source": "tracked_in_this_repository"
     },
     {
@@ -404,6 +464,18 @@
       "path": "scripts/run_sro_surv.py",
       "bytes": 7418,
       "sha256": "de3bc3c19ab0c71ec2b274f1144411fe3cafb7538fe2a44859ad352a579e7fee",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/show_fold_epoch_scores.py",
+      "bytes": 2044,
+      "sha256": "d9e5986265d0464eed55afa0e24fd4660c14d5c9f5dcedde5cbaac7a357f8250",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/summarize_five_folds.py",
+      "bytes": 3864,
+      "sha256": "25be20fd385ede0c43b2a26185e6ed785858e3136461ddba124800c99b2383b7",
       "source": "tracked_in_this_repository"
     },
     {
