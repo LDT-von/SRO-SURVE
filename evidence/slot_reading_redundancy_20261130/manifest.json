@@ -1,0 +1,34 @@
+{
+  "README.md": {
+    "bytes": 6184,
+    "sha256": "ee5e7439181b520da01c7c23c551a1374a284f4a5dc4339d4783088bd854898c"
+  },
+  "manifest.json": {
+    "bytes": 851,
+    "sha256": "70094e4aedfd0e5246124728cadacb0ce611a5a8e22d7824129f66e03158f3c8"
+  },
+  "receipts/fold0_receipt.json": {
+    "bytes": 45191,
+    "sha256": "e51a9fb1dd5351cce03bcf2fe3916b1816fb55cca7eb5b53e5c968dccad0f3f7"
+  },
+  "receipts/fold1_receipt.json": {
+    "bytes": 55093,
+    "sha256": "12e7c20d7494a281b136167bd34e6b1d2b0c5a1d7bf39d65300350d9c5ab9932"
+  },
+  "receipts/fold2_receipt.json": {
+    "bytes": 55029,
+    "sha256": "b0f66063c010e86a501596866ac450847da2bce1f510d20a323d2ed688999b99"
+  },
+  "receipts/fold3_receipt.json": {
+    "bytes": 55073,
+    "sha256": "f83dbcd859ea573a7c3b9a94492dd3d5bd8337096dbffa6bf189c3a74b15ff27"
+  },
+  "receipts/fold4_receipt.json": {
+    "bytes": 55037,
+    "sha256": "b3289d276b597a7c3e1d7c77e4a3da466253d6c7e6e9c6f915579311c2cd56e2"
+  },
+  "slot_reading_diagnostics.json": {
+    "bytes": 40203,
+    "sha256": "f392ce3519df61e31e0922ccf354f409d78504ca473b3dc648ff7d92f277e3a7"
+  }
+}

@@ -1,9 +1,9 @@
 {
   "schema": "sro_surv_publication_v1",
-  "created_at": "2026-11-30T11:01:44+00:00",
+  "created_at": "2026-11-30T12:40:12+00:00",
   "remote": "git@github.com:LDT-von/SRO-SURVE.git",
   "branch": "main",
-  "head_commit": "c2fe4aba4c5fcd10bf844a606ac980137a7c3b7e",
+  "head_commit": "3c78d5d8038c4ba27aabbe98ea6869c7a9290068",
   "visibility_observed": "public",
   "source_history_not_rewritten": true,
   "contains_patient_cache_or_checkpoints": false,
@@ -17,10 +17,10 @@
       "reason": "model checkpoints and feature files"
     }
   ],
-  "public_files_count": 94,
-  "public_files_bytes": 1341049,
-  "evidence_files_count": 21,
-  "evidence_files_bytes": 754405,
+  "public_files_count": 107,
+  "public_files_bytes": 1679490,
+  "evidence_files_count": 29,
+  "evidence_files_bytes": 1067313,
   "public_files": [
     {
       "path": ".gitattributes",
@@ -152,6 +152,54 @@
       "path": "evidence/reconstruction_fivefold_20261130/receipts/fold4_receipt.json",
       "bytes": 55037,
       "sha256": "b3289d276b597a7c3e1d7c77e4a3da466253d6c7e6e9c6f915579311c2cd56e2",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/README.md",
+      "bytes": 6184,
+      "sha256": "ee5e7439181b520da01c7c23c551a1374a284f4a5dc4339d4783088bd854898c",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/manifest.json",
+      "bytes": 1098,
+      "sha256": "9b43aa416e2a96a898f2d69cd6dd9e38bcf9655a8daf80b3de63f7405f8827dc",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/receipts/fold0_receipt.json",
+      "bytes": 45191,
+      "sha256": "e51a9fb1dd5351cce03bcf2fe3916b1816fb55cca7eb5b53e5c968dccad0f3f7",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/receipts/fold1_receipt.json",
+      "bytes": 55093,
+      "sha256": "12e7c20d7494a281b136167bd34e6b1d2b0c5a1d7bf39d65300350d9c5ab9932",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/receipts/fold2_receipt.json",
+      "bytes": 55029,
+      "sha256": "b0f66063c010e86a501596866ac450847da2bce1f510d20a323d2ed688999b99",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/receipts/fold3_receipt.json",
+      "bytes": 55073,
+      "sha256": "f83dbcd859ea573a7c3b9a94492dd3d5bd8337096dbffa6bf189c3a74b15ff27",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/receipts/fold4_receipt.json",
+      "bytes": 55037,
+      "sha256": "b3289d276b597a7c3e1d7c77e4a3da466253d6c7e6e9c6f915579311c2cd56e2",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "evidence/slot_reading_redundancy_20261130/slot_reading_diagnostics.json",
+      "bytes": 40203,
+      "sha256": "f392ce3519df61e31e0922ccf354f409d78504ca473b3dc648ff7d92f277e3a7",
       "source": "tracked_in_this_repository"
     },
     {
@@ -431,6 +479,12 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/probe_pathology_read_coverage.py",
+      "bytes": 4646,
+      "sha256": "4b0a2275620d9dd6c4a0717e6033e0ad01f85c8ddbef3142eaed7c549631e02a",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/probe_sro_surv.py",
       "bytes": 10490,
       "sha256": "367380d0e3dd7a62134848ff3419c34b14926ed034f754a2086eaf073bc8ee1f",
@@ -449,9 +503,21 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/publish_slot_reading_diagnostics.py",
+      "bytes": 7319,
+      "sha256": "20bc29fa593dae92d447efecdfb0f9e3df4572767c32fd8d71d6d10287f13d4f",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/record_publication_manifest.py",
       "bytes": 2675,
       "sha256": "78bd5057d274b192208fa71bbd9ccd9380b789da05f6ec6ccc0311dbc9e6e5d4",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/replay_slot_reading_diagnostics.py",
+      "bytes": 6761,
+      "sha256": "9324fa452bc8d0318bba02fa0ab720fb209f7eac4478e9601412f50682bdf21e",
       "source": "tracked_in_this_repository"
     },
     {
@@ -473,6 +539,12 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/slot_replay_helpers.py",
+      "bytes": 4467,
+      "sha256": "5630e2aa8e1a74541402876f9b33493f89c7eb08047d31e33577fe7a902c6855",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/summarize_five_folds.py",
       "bytes": 3864,
       "sha256": "25be20fd385ede0c43b2a26185e6ed785858e3136461ddba124800c99b2383b7",
@@ -488,6 +560,12 @@
       "path": "scripts/test_sro_surv_role_problem.py",
       "bytes": 4694,
       "sha256": "63822d98075e88262dce2b42ccb20d899c5016ae425d734ddd6c09c578202e9e",
+      "source": "tracked_in_this_repository"
+    },
+    {
+      "path": "scripts/verify_fivefold_artifacts.py",
+      "bytes": 2340,
+      "sha256": "663a03efe3c904eeaa4e390ddabe1ce9768bcc4e77d4537f9e467eb699c9d4e5",
       "source": "tracked_in_this_repository"
     },
     {
