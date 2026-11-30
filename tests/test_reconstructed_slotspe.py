@@ -118,7 +118,20 @@ def test_paired_forward_pools_all_slots_and_backpropagates(inputs):
         assert penalty.requires_grad
         assert torch.isfinite(penalty)
 
-    non_observed_objectives = output.missing_logits.sum() + output.reconstruction_loss
+    terms = output.reconstruction_terms
+    assert set(terms) == {"wsi_to_omics_MSE", "pathology_self_cosine_loss", "omics_self_MSE"}
+    torch.testing.assert_close(output.reconstruction_loss, sum(terms.values()))
+    for key, head, reader in (
+        ("pathology_self_cosine_loss", model.pathology_reconstruction_head, model.pathology_reader),
+        ("omics_self_MSE", model.omics_reconstruction_head, model.omics_reader),
+        ("wsi_to_omics_MSE", model.reconstruction_head, model.omics_reader),
+    ):
+        gradients = torch.autograd.grad(
+            terms[key], (head.cross_attn.in_proj_weight, reader.to_v.weight), retain_graph=True,
+        )
+        assert all(torch.isfinite(g).all() and torch.count_nonzero(g) for g in gradients)
+
+    non_observed_objectives = output.missing_logits.sum() + terms["wsi_to_omics_MSE"]
     target_gradients = torch.autograd.grad(
         non_observed_objectives, pathways, allow_unused=True, retain_graph=True,
     )
@@ -151,7 +164,7 @@ def test_paired_forward_pools_all_slots_and_backpropagates(inputs):
 
 def test_invalid_padded_patches_do_not_change_predictions_or_sro(inputs):
     model, patches, pathways, patch_mask = inputs
-    model.eval()
+    model.train()
     perturbed = patches.clone()
     perturbed[~patch_mask] = float("nan")
     with torch.no_grad():
@@ -164,6 +177,7 @@ def test_invalid_padded_patches_do_not_change_predictions_or_sro(inputs):
     torch.testing.assert_close(original.missing_logits, modified.missing_logits)
     torch.testing.assert_close(original.reconstructed_pathways, modified.reconstructed_pathways)
     torch.testing.assert_close(original.read_penalties, modified.read_penalties)
+    torch.testing.assert_close(original.reconstruction_terms, modified.reconstruction_terms)
 
 
 def test_sro_runs_all_ten_observed_rounds_and_honors_round_selection(inputs, monkeypatch):

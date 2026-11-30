@@ -61,20 +61,23 @@ class SlotSPEPrediction:
     reconstruction_loss: Optional[Tensor] = None
     read_penalties: dict[str, Tensor] = field(default_factory=dict)
     pool_weights: dict[str, Tensor] = field(default_factory=dict)
+    reconstruction_terms: dict[str, Tensor] = field(default_factory=dict)
 
 
 class ReconstructedSlotSPE(nn.Module):
     """Discrete hazard model for paired WSI/RNA or WSI with unavailable RNA.
 
     Pass a sequence of raw pathway inputs to use measured RNA. During paired
-    training, compute_missing also builds the WSI-only branch and computes
-    embedding MSE. Pass omics=None to predict from WSI alone.
+    training the reconstruction loss includes pathology self-reconstruction,
+    omics self-reconstruction and WSI-to-omics reconstruction. Use
+    compute_missing for simulated missing predictions and omics=None for
+    WSI-only inference.
     """
 
     def __init__(
         self, patch_dim, pathway_sizes, *, width=256, slots=8, iterations=10,
         bins=4, pooling="temporal", uniform_mass=0.2, read_rounds=None,
-        sro_margin=0.9, missing_weight_init=0.25,
+        sro_margin=0.9, missing_weight_init=0.25, self_reconstruction=True,
     ):
         super().__init__()
         self.pathway_sizes = tuple(pathway_sizes)
@@ -95,6 +98,7 @@ class ReconstructedSlotSPE(nn.Module):
         self.read_rounds = frozenset(rounds)
         self.sro_margin = sro_margin
         self.patch_dim = patch_dim
+        self.self_reconstruction = self_reconstruction
 
         native = load_source(_NATIVE_ROOT).modules
         encoder = native["models.omics_encoder"]
@@ -109,7 +113,8 @@ class ReconstructedSlotSPE(nn.Module):
         self.pathology_self_attention = transformer.Transformer(dim=width)
         self.omics_self_attention = transformer.Transformer(dim=width)
         self.cross_attention = transformer.IterativeCrossAttTransformer(dim=width)
-        self.reconstruction_head = native["models.SlotSPE"].ReconstructionHead(
+        reconstruction_head = native["models.SlotSPE"].ReconstructionHead
+        self.reconstruction_head = reconstruction_head(
             width, mode="range_init", num_queries=len(self.pathway_sizes)
         )
         self.cross_risk = nn.Linear(width, bins, bias=False)
@@ -122,6 +127,11 @@ class ReconstructedSlotSPE(nn.Module):
         self.bias = nn.Parameter(torch.zeros(bins))
         gate = math.log(missing_weight_init / (1.0 - missing_weight_init))
         self.missing_gate_logits = nn.Parameter(torch.full((bins,), gate))
+        if self_reconstruction:
+            self.pathology_reconstruction_head = reconstruction_head(width, mode="wsi_patches")
+            self.omics_reconstruction_head = reconstruction_head(
+                width, mode="range_init", num_queries=len(self.pathway_sizes)
+            )
 
     def _read(self, reader, tokens, collect_sro, mask=None, *, noise=None):
         if not collect_sro or not self.read_rounds:
@@ -154,6 +164,11 @@ class ReconstructedSlotSPE(nn.Module):
         omics_risk, weights = self.omics_pool(self.omics_self_attention(omics_slots))
         joint_slots = self.cross_attention(pathology_slots, omics_slots)
         return omics_risk + self.cross_risk(joint_slots.mean(dim=1)), weights
+
+    def _reconstruct_omics(self, patch_tokens, patch_mask):
+        slots_from_wsi = self.omics_reader(patch_tokens, patch_mask)
+        # Native range_init reads only the batch size from its first input.
+        return self.reconstruction_head(patch_tokens, slots_from_wsi)
 
     def forward(
         self, patches, omics=None, patch_mask=None, *, compute_missing=False,
@@ -189,9 +204,7 @@ class ReconstructedSlotSPE(nn.Module):
         # pathway embeddings in a paired forward.
         noise = torch.randn_like(pathology_slots)
         if omics is None or compute_missing:
-            slots_from_wsi = self.omics_reader(patch_tokens, patch_mask)
-            # Native range_init reads only the batch size from its first input.
-            result.reconstructed_pathways = self.reconstruction_head(patch_tokens, slots_from_wsi)
+            result.reconstructed_pathways = self._reconstruct_omics(patch_tokens, patch_mask)
             imputed_slots = self.omics_reader(result.reconstructed_pathways, noise=noise)
             imputed_risk, result.pool_weights["reconstructed_omics"] = self._omics_risk(
                 pathology_slots, imputed_slots
@@ -212,8 +225,22 @@ class ReconstructedSlotSPE(nn.Module):
                 result.read_penalties["omics"] = omics_penalty
             measured_risk, result.pool_weights["omics"] = self._omics_risk(pathology_slots, omics_slots)
             result.logits = result.pathology_logits + measured_risk
-            if compute_missing:
-                result.reconstruction_loss = F.mse_loss(
-                    result.reconstructed_pathways, omics_tokens.detach()
-                )
+            reconstruct_self = self.training and self.self_reconstruction
+            if compute_missing or reconstruct_self:
+                if result.reconstructed_pathways is None:
+                    result.reconstructed_pathways = self._reconstruct_omics(patch_tokens, patch_mask)
+                target_omics = omics_tokens.detach()
+                terms = result.reconstruction_terms
+                terms["wsi_to_omics_MSE"] = F.mse_loss(result.reconstructed_pathways, target_omics)
+                if reconstruct_self:
+                    pathology_recon = self.pathology_reconstruction_head(patch_tokens, pathology_slots)
+                    similarity = F.cosine_similarity(
+                        F.normalize(pathology_recon, dim=-1), F.normalize(patch_tokens, dim=-1), dim=-1
+                    )
+                    if patch_mask is not None:
+                        similarity = similarity[patch_mask]
+                    terms["pathology_self_cosine_loss"] = 1.0 - similarity.mean()
+                    omics_recon = self.omics_reconstruction_head(omics_tokens, omics_slots)
+                    terms["omics_self_MSE"] = F.mse_loss(omics_recon, target_omics)
+                result.reconstruction_loss = sum(terms.values())
         return result

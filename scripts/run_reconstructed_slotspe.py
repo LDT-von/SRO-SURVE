@@ -143,6 +143,7 @@ def run_fold(root, out, manifest, config, identity):
     )}
     model_config["read_rounds"] = list(range(1, config["iterations"] + 1))
     model_config["missing_weight_init"] = 0.25
+    model_config["self_reconstruction"] = not config.get("cross_reconstruction_only", False)
     patch_dim = manifest["encoding_dim"]
     model = ReconstructedSlotSPE(patch_dim, sizes, **model_config).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"])
@@ -177,7 +178,7 @@ def run_fold(root, out, manifest, config, identity):
     for epoch in range(1, config["epochs"] + 1):
         model.train()
         order = [train[i] for i in torch.randperm(len(train), generator=rng).tolist()]
-        totals = dict.fromkeys(("observed_NLL", "missing_NLL", "pathology_NLL", "MSE", "SRO"), 0.0)
+        totals = {}
         sro_weight = config["sro_weight"] * warmup_factor(epoch, config["sro_warmup"])
         for group, batch in batches(store, order, adapter, boundaries, config, device, rng):
             optimizer.zero_grad(set_to_none=True)
@@ -196,8 +197,12 @@ def run_fold(root, out, manifest, config, identity):
                 raise FloatingPointError("nonfinite training objective")
             loss.backward()
             optimizer.step()
-            for key, value in zip(totals, (observed, missing, pathology, recon, sro)):
-                totals[key] += value.item() * len(group)
+            for key, value in {
+                "observed_NLL": observed, "missing_NLL": missing, "pathology_NLL": pathology,
+                "MSE": result.reconstruction_terms["wsi_to_omics_MSE"], "SRO": sro,
+                "reconstruction_loss": recon, **result.reconstruction_terms,
+            }.items():
+                totals[key] = totals.get(key, 0.0) + value.item() * len(group)
 
         val_metrics = evaluate(model, store, val, adapter, boundaries, config, device)
         selection_score = (
@@ -252,6 +257,8 @@ def main():
     parser.add_argument("--missing-loss-weight", type=float, default=0.5)
     parser.add_argument("--pathology-loss-weight", type=float, default=0.25)
     parser.add_argument("--reconstruction-loss-weight", type=float, default=0.01)
+    parser.add_argument("--cross-reconstruction-only", action="store_true",
+                        help="train a comparison arm with only WSI-to-omics reconstruction")
     parser.add_argument("--sro-weight", type=float, default=0.1)
     parser.add_argument("--sro-warmup", type=int, default=5)
     parser.add_argument("--sro-margin", type=float, default=0.9)

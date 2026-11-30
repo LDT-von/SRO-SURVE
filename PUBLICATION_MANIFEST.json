@@ -1,9 +1,9 @@
 {
   "schema": "sro_surv_publication_v1",
-  "created_at": "2026-11-30T03:51:25+00:00",
-  "remote": "git@github.com:LDT-von/SRO-SURVE.git",
+  "created_at": "2026-11-30T04:29:38+00:00",
+  "remote": "https://github.com/LDT-von/SRO-SURVE.git",
   "branch": "main",
-  "head_commit": "539adb2fc83022e56a1400b837774bee00bfec4c",
+  "head_commit": "fe8307f2cc12ca4a8bff5a53dcf9a2c9b6814a6a",
   "visibility_observed": "public",
   "source_history_not_rewritten": true,
   "contains_patient_cache_or_checkpoints": false,
@@ -17,8 +17,8 @@
       "reason": "model checkpoints and feature files"
     }
   ],
-  "public_files_count": 69,
-  "public_files_bytes": 630716,
+  "public_files_count": 70,
+  "public_files_bytes": 648822,
   "evidence_files_count": 8,
   "evidence_files_bytes": 98021,
   "public_files": [
@@ -48,8 +48,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3579,
-      "sha256": "c43b27005738f2235d71d8aef45b64f78788ba47abf41fe7d53506acbf46ee71",
+      "bytes": 3886,
+      "sha256": "d6b55d9ad54f2f5b9dde83c0662c4b7abb9b4e957f956880ae4678248a788efb",
       "source": "tracked_in_this_repository"
     },
     {
@@ -252,8 +252,8 @@
     },
     {
       "path": "research_models/sro_surv/reconstructed_slotspe.py",
-      "bytes": 10378,
-      "sha256": "3e8f9f2a7c475ef438eaa99290819974f5168e33b96c1d10645d9c24422d4db3",
+      "bytes": 12153,
+      "sha256": "9ca6d109e20e6992081acdd4baa09e52c0d0e139e113447c4eb9daf0613f6067",
       "source": "tracked_in_this_repository"
     },
     {
@@ -293,6 +293,12 @@
       "source": "tracked_in_this_repository"
     },
     {
+      "path": "scripts/evaluate_slotspe_missing.py",
+      "bytes": 14754,
+      "sha256": "43b1adfd393f4a56137789256a33c0c86d6394450baa43089b139d9f98ebd635",
+      "source": "tracked_in_this_repository"
+    },
+    {
       "path": "scripts/find_sro_surv_problems.py",
       "bytes": 9862,
       "sha256": "475b7890433940bc96879236ff64c0288efd6be86fbc3c55b8036c59f29f66a4",
@@ -318,8 +324,8 @@
     },
     {
       "path": "scripts/run_reconstructed_slotspe.py",
-      "bytes": 16148,
-      "sha256": "a27f9af4f162036bc9beaf76dbdef2229041fc934f193f1f5d70b48e3cb5e07b",
+      "bytes": 16575,
+      "sha256": "ed82996eeda075003c94a9b0428e34b1fc0a7206b7d312f4b0d0ef6329354d8f",
       "source": "tracked_in_this_repository"
     },
     {
@@ -366,8 +372,8 @@
     },
     {
       "path": "tests/test_reconstructed_slotspe.py",
-      "bytes": 10095,
-      "sha256": "c537d66619e0e9b95f2a15ca08139e9c6bba5a5ff560fd11482aaacbe0be975f",
+      "bytes": 10938,
+      "sha256": "a2e2b73d03bf943d69789f9a3709242fc8fd1092725ba2b5ee0c554c2512baee",
       "source": "tracked_in_this_repository"
     },
     {
