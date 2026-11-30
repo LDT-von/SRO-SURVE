@@ -24,6 +24,7 @@ Published run artifacts live in `evidence/`. Each subdirectory carries the metri
 
 - Published redundancy comparison: `evidence/sro_redundancy_compare_20261130/`
 - Published reconstruction arm comparison: `evidence/reconstruction_arms_20261130/`
+- Published five-fold reconstruction results: `evidence/reconstruction_fivefold_20261130/`
 
 The synthetic check verifies the implementation. The numbered experiments describe which behaviors were observed and which require patient validation.
 
