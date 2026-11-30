@@ -23,6 +23,7 @@ Patient execution is opt-in via `--run --prepared-root <existing-prepared-direct
 Published run artifacts live in `evidence/`. Each subdirectory carries the metric report, the arm configurations, the run summaries and the full per-epoch receipts. Model checkpoints and prepared patient caches are excluded by `.gitignore` and are not published.
 
 - Published redundancy comparison: `evidence/sro_redundancy_compare_20261130/`
+- Published reconstruction arm comparison: `evidence/reconstruction_arms_20261130/`
 
 The synthetic check verifies the implementation. The numbered experiments describe which behaviors were observed and which require patient validation.
 

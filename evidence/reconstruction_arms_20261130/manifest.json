@@ -1,0 +1,22 @@
+{
+  "README.md": {
+    "bytes": 2087,
+    "sha256": "0d44f38dcc0e38419aad1dba718ba4e08cef4324d23fb88ec4bdedd6f97e5502"
+  },
+  "manifest.json": {
+    "bytes": 453,
+    "sha256": "7edd3bff11244257d63bb62fd46c1d079efcae5b2e2fbccd10937faf1d17ccc1"
+  },
+  "receipts/cross_only_receipt.json": {
+    "bytes": 41824,
+    "sha256": "f1a9ea71c1b9f32c49510725f8fb3ac15b1613e4a07430328112af60d45cf2b6"
+  },
+  "receipts/three_reconstruction_receipt.json": {
+    "bytes": 45191,
+    "sha256": "e51a9fb1dd5351cce03bcf2fe3916b1816fb55cca7eb5b53e5c968dccad0f3f7"
+  },
+  "reconstruction_arm_comparison.json": {
+    "bytes": 86523,
+    "sha256": "80a4b744d30e09838ee4b4cbbf1264303ba2600bcc76df0d88f3b8465ad1279d"
+  }
+}
