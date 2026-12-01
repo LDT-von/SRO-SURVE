@@ -1,0 +1,31 @@
+{
+  "scope": "one-bin invented events; only existing pathology temporal pool fitted",
+  "feature_fixture": "identity patch encoder and effective values, otherwise native model",
+  "train_pairs": 32,
+  "held_out_pairs": 24,
+  "optimizer_steps": 180,
+  "paired_inputs": "same mean value, measured omics, and omics initial noise within each pair",
+  "interventions": {
+    "intact": {
+      "full_modality_nll": 0.01737804252017777,
+      "pathology_mean_abs_logit_delta_vs_intact": 0.0,
+      "mean_abs_logit_delta_vs_intact": 0.0,
+      "mean_pair_high_minus_low_logit": 8.43882138645578,
+      "max_abs_pair_logit_difference": 9.206077519498116
+    },
+    "mean": {
+      "full_modality_nll": 1.6574250317851618,
+      "pathology_mean_abs_logit_delta_vs_intact": 3.912965576941301,
+      "mean_abs_logit_delta_vs_intact": 3.913856688667819,
+      "mean_pair_high_minus_low_logit": 0.6111080091201414,
+      "max_abs_pair_logit_difference": 0.7236954931778765
+    },
+    "global": {
+      "full_modality_nll": 2.079354576832222,
+      "pathology_mean_abs_logit_delta_vs_intact": 4.203217105324243,
+      "mean_abs_logit_delta_vs_intact": 4.21941069322789,
+      "mean_pair_high_minus_low_logit": 4.440892098500626e-16,
+      "max_abs_pair_logit_difference": 3.552713678800501e-15
+    }
+  }
+}

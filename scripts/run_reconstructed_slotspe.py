@@ -29,7 +29,7 @@ from slotspe_proof.patient import _config, _manifest, _source_hashes
 from slotspe_proof.slot_diversity_losses import warmup_factor
 
 
-ARM_IDS = tuple(f"A{index}" for index in range(4)) + tuple(f"B{index}" for index in range(12))
+ARM_IDS = tuple(f"A{index}" for index in range(4)) + tuple(f"B{index}" for index in range(12)) + ("value_interval",)
 FEATURE_WIDTHS = {"uni": 1024, "uni2-h": 1536}
 
 PREDICTIONS = {
@@ -247,6 +247,8 @@ def run_fold(root, out, manifest, config, identity):
             "research_models/common_private_synergy/patient_pilot_engine.py",
             "slotspe_proof/patient.py",
         )
+    if arm == "value_interval":
+        configured_files += ("research_models/sro_surv/value_interval_reader.py",)
     if arm in {"B8", "B9", "B10", "B11"}:
         from research_models.sro_surv.routing_priors import ROUTING_PRIOR_CONFIG, fit_routing_prior
 

@@ -111,14 +111,18 @@ class ReconstructedSlotSPE(nn.Module):
             nn.Sequential(encoder.SNN_Block(size, width), encoder.SNN_Block(width, width))
             for size in self.pathway_sizes
         )
-        if experiment_arm is not None and experiment_arm not in EXPERIMENT_ARMS:
+        if experiment_arm is not None and experiment_arm not in (*EXPERIMENT_ARMS, "value_interval"):
             raise ValueError(f"unknown pathology experiment arm: {experiment_arm}")
         if experiment_arm is not None and slots != 8:
             raise ValueError("the pathology experiment requires eight slot positions")
         self.experiment_arm = experiment_arm
         self.routing_prior = routing_prior
-        self.uses_routing_reader = experiment_arm not in (None, "A0", "A1", "A2")
-        if self.uses_routing_reader:
+        self.uses_routing_reader = experiment_arm not in (None, "A0", "A1", "A2", "value_interval")
+        if experiment_arm == "value_interval":
+            from .value_interval_reader import ValueIntervalReader
+
+            self.pathology_reader = ValueIntervalReader(slots, width, heads=8, iters=iterations)
+        elif self.uses_routing_reader:
             from .pathology_routing import PathologyRoutingReader
 
             self.pathology_reader = PathologyRoutingReader(
@@ -174,8 +178,7 @@ class ReconstructedSlotSPE(nn.Module):
         slots = reader(tokens, mask, on_read=record, noise=noise, **options)
         return slots, torch.stack(penalties).mean()
 
-    def _read_pathology(self, patches, patch_tokens, patch_mask, collect_sro, on_read):
-        options = {}
+    def _read_pathology(self, patches, patch_tokens, patch_mask, collect_sro, on_read, **options):
         if self.uses_routing_reader:
             valid = patch_mask
             if valid is None:
@@ -222,8 +225,10 @@ class ReconstructedSlotSPE(nn.Module):
             patches = patches.masked_fill(~patch_mask.unsqueeze(-1), 0)
 
         patch_tokens = self.patch_encoder(patches)
+        interval_global = self.experiment_arm == "value_interval" and pathology_intervention == "global"
         pathology_slots, path_penalty = self._read_pathology(
-            patches, patch_tokens, patch_mask, collect_sro, pathology_on_read
+            patches, patch_tokens, patch_mask, collect_sro, pathology_on_read,
+            **({"global_read": True} if interval_global else {}),
         )
         if pathology_on_slots is not None:
             pathology_on_slots(pathology_slots)
@@ -236,11 +241,11 @@ class ReconstructedSlotSPE(nn.Module):
 
         if pathology_intervention == "mean":
             pathology_slots = pathology_slots.mean(dim=1, keepdim=True).expand_as(pathology_slots)
-        elif pathology_intervention == "global":
+        elif pathology_intervention == "global" and not interval_global:
             if not self.experiment_arm or not self.experiment_arm.startswith("B"):
                 raise ValueError("global replacement requires an explicit global pathology slot")
             pathology_slots = pathology_slots[:, :1].expand_as(pathology_slots)
-        elif pathology_intervention is not None and (
+        elif pathology_intervention is not None and not interval_global and (
             pathology_intervention != "no_residual" or self.experiment_arm != "B11"
         ):
             raise ValueError(f"unsupported pathology intervention: {pathology_intervention}")
