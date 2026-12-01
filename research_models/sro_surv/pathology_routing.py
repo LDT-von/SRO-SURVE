@@ -158,7 +158,6 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
         self.last_transport_residual = None
 
     def _update(self, updates, previous):
-        updates = self.combine_heads(self.merge_heads(updates))
         updated = self.gru(
             updates.reshape(-1, self.dim), previous.reshape(-1, self.dim)
         ).reshape_as(previous)
@@ -195,7 +194,8 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
                 if history is not None:
                     history[index].append(weights)
                 updates = torch.einsum("bhnd,bhkn->bhkd", value_signal, weights * scale)
-                slot = self._update(updates + value_bias, slot)
+                updates = self.combine_heads(self.merge_heads(updates + value_bias))
+                slot = self._update(updates, slot)
             finals.append(slot)
             if self.arm == "B5":
                 last_read = weights.float().mean(dim=1).squeeze(1)
@@ -211,7 +211,7 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
         )
 
     def forward(self, inputs, valid_mask=None, *, on_read=None, noise=None,
-                raw_features=None, prior=None):
+                raw_features=None, prior=None, on_step=None, global_read=False):
         batch, patches, width = inputs.shape
         if valid_mask is None:
             valid_mask = torch.ones(batch, patches, dtype=torch.bool, device=inputs.device)
@@ -223,12 +223,16 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
             noise = torch.randn(
                 batch, self.num_slots, width, device=inputs.device, dtype=inputs.dtype
             )
+        if global_read:
+            return uniform_recurrent_read(self, inputs, valid_mask, noise, on_read, on_step)
         inputs = inputs.masked_fill(~valid_mask.unsqueeze(-1), 0)
         count = self.num_slots if self.arm == "A3" else self.num_slots - 1
         patch_mass = valid_mask.to(inputs.dtype) / valid_mask.sum(dim=-1, keepdim=True)
         global_slot = torch.einsum("bn,bnd->bd", patch_mass, inputs).unsqueeze(1)
         self.last_transport_residual = None
         if self.arm == "B0":
+            if on_step is not None:
+                raise ValueError("B0 has no recurrent updates to trace")
             if on_read is not None:
                 weights = patch_mass[:, None, None, :].expand(-1, self.heads, count, -1)
                 for index in range(1, self.iters + 1):
@@ -240,6 +244,8 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
         keys = self.split_heads(self.to_k(normalized))
         values = self.split_heads(self.to_v(normalized))
         if self.arm in {"B4", "B5"}:
+            if on_step is not None:
+                raise ValueError("round state tracing is available for the parallel reader")
             local = self._serial(slots, keys, values, valid_mask, on_read)
             return torch.cat((global_slot, local), dim=1)
 
@@ -259,6 +265,11 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
                 raise ValueError(f"{self.arm} requires a [batch, local_slots, patches] prior")
         if prior is not None:
             prior = prior.float().masked_fill(~valid_mask.unsqueeze(1), 0)
+        active = prior.sum(dim=-1, keepdim=True) > 0 if prior is not None else None
+        if on_step is not None:
+            groups = torch.arange(count, device=inputs.device).expand(batch, -1)
+            if active is not None:
+                groups = groups.masked_fill(~active.squeeze(-1), -1)
         perturbation = None
         residuals = []
         if self.arm in {"B6", "B7"}:
@@ -283,15 +294,40 @@ class PathologyRoutingReader(MultiHeadSlotAttention):
             if on_read is not None:
                 on_read(index, weights)
             update = torch.einsum("bhnd,bhkn->bhkd", values, weights)
+            update = self.combine_heads(self.merge_heads(update))
             updated = self._update(update, slots)
-            if prior is not None:
+            if active is not None:
                 # An uncovered local slot has no data-dependent update. Give
                 # downstream layers the same global control at that position.
-                active = prior.sum(dim=-1, keepdim=True) > 0
                 updated = torch.where(active, updated, global_slot)
             slots = updated
+            if on_step is not None:
+                on_step(index, weights, update, slots, groups)
         if residuals:
             self.last_transport_residual = torch.stack(residuals, dim=1)
         if self.arm == "A3":
             return slots
         return torch.cat((global_slot, slots), dim=1)
+
+
+def uniform_recurrent_read(reader, inputs, valid, noise, on_read, on_step):
+    """Use one uniform read in the reader value space and broadcast its states."""
+    if valid is None:
+        valid = torch.ones(inputs.shape[:2], dtype=torch.bool, device=inputs.device)
+    normalized = reader.norm_input(inputs.masked_fill(~valid[..., None], 0))
+    values = reader.split_heads(reader.to_v(normalized))
+    mass = valid.to(values.dtype) / valid.sum(-1, keepdim=True)
+    per_head = torch.einsum("bn,bhnd->bhd", mass, values).unsqueeze(2)
+    update = reader.combine_heads(reader.merge_heads(per_head))
+    slots = reader.slots_mu + reader.slots_logsigma.exp() * noise[:, :1]
+    weights = mass[:, None, None].expand(-1, values.size(1), reader.num_slots, -1)
+    groups = torch.zeros(weights.shape[0], reader.num_slots, dtype=torch.long, device=weights.device)
+    for step in range(1, reader.iters + 1):
+        hidden = reader.gru(update[:, 0], slots[:, 0]).unsqueeze(1)
+        slots = hidden + reader.mlp(reader.norm_pre_ff(hidden))
+        if on_read is not None:
+            on_read(step, weights)
+        if on_step is not None:
+            on_step(step, weights, update.expand(-1, reader.num_slots, -1),
+                    slots.expand(-1, reader.num_slots, -1), groups)
+    return slots.expand(-1, reader.num_slots, -1)

@@ -99,3 +99,15 @@ A 组沿用 8 个病理槽和每槽 10 次更新。B 组保持 8 个病理槽位
 把实现代码、每组配置、预检结果、缓存和划分哈希、30 轮日志、聚合诊断及主表推到本分支，在执行回报中给出完整 commit SHA。患者级数据、特征缓存、检查点和患者标识留在服务器。
 
 fold 0 用于选模和开发验证。读权重重叠下降说明减少同读，冻结回放衡量当前读出对槽差异的依赖，相对 B0 与 B2 的配对预后指标用来判断局部槽的增量。
+
+## 追加按 value 分区的实验
+
+在 `codex/value-content-slots` 的仓库根目录运行。用原 16 组的 UNI fold 0 缓存及 A0、A1、B8 检查点。入口核对缓存、训练回执、选模和检查点，继续使用 seed 3、batch size 8、训练 patch 上限 4096 及完整验证 bag。两个新组共用患者分区、共同槽初态、RNA 随机流及原有损失。`value_interval_read` 保留 GRU 与残差 MLP 的输出，`value_interval` 在同一个位置启用内容写回。
+
+    python -X utf8 -B scripts/run_blca_value_interval_experiment.py all \
+      --prepared-root /data1/SRO-SURVE/local_evidence/blca_uni_f0_prepared \
+      --historical-root /data1/SRO-SURVE/local_evidence/blca_slot_routing_uni_f0 \
+      --output-root local_evidence/blca_value_interval_fold0 \
+      --device cuda:0 --torch-threads 8
+
+入口也接受 `check`、`train` 和 `replay`，分别用于预检、跑两个新组和回放五组。每组用最低的实测组学验证 NLL 加 0.5 倍重建组学验证 NLL 选择 best，同分取较早轮次。回放 best 和第 30 epoch，逐个检查点比较原样、八槽均值广播及每轮的全 patch 均匀读取。B8 的原生非循环全局槽单独记录，其他七槽保留实际循环轨迹。汇总报告中包含各轮有效组数、BC、内容及状态距离和余弦，以及各读出的 NLL 和 C-index。报告在输出目录的 `replay/comparison.md` 和 `replay/comparison.json`，每个患者的十轮 `A/U/S` 留在被 Git 忽略的输出目录。完整多头读取记录可能占用数十 GB，实际大小取决于各患者的有效 patch 数与压缩率。

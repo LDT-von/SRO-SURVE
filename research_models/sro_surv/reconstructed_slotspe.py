@@ -18,21 +18,29 @@ from .slot_pool import SlotRiskPooling
 
 _NATIVE_ROOT = Path(__file__).resolve().parents[2] / "third_party" / "SlotSPE"
 EXPERIMENT_ARMS = tuple(f"A{i}" for i in range(4)) + tuple(f"B{i}" for i in range(12))
+VALUE_INTERVAL_ARMS = ("value_interval_read", "value_interval")
 
 
 class _SlotReader(MultiHeadSlotAttention):
     """Native recurrent update with optional padding and read supervision."""
 
-    def forward(self, inputs, valid_mask=None, *, on_read=None, noise=None):
+    def forward(self, inputs, valid_mask=None, *, on_read=None, noise=None,
+                on_step=None, global_read=False):
         batch, _, width = inputs.shape
         if noise is None:
             noise = torch.randn(
                 batch, self.num_slots, width, device=inputs.device, dtype=inputs.dtype
             )
+        if global_read:
+            from .pathology_routing import uniform_recurrent_read
+
+            return uniform_recurrent_read(self, inputs, valid_mask, noise, on_read, on_step)
         slots = self.slots_mu + self.slots_logsigma.exp() * noise
         normalized = self.norm_input(inputs)
         keys = self.split_heads(self.to_k(normalized))
         values = self.split_heads(self.to_v(normalized))
+        if on_step is not None:
+            groups = torch.arange(self.num_slots, device=inputs.device).expand(batch, -1)
         for index in range(self.iters):
             previous = slots
             queries = self.split_heads(self.to_q(self.norm_slots(slots)))
@@ -49,6 +57,8 @@ class _SlotReader(MultiHeadSlotAttention):
                 updates.reshape(-1, width), previous.reshape(-1, width)
             ).reshape(batch, self.num_slots, width)
             slots = slots + self.mlp(self.norm_pre_ff(slots))
+            if on_step is not None:
+                on_step(index + 1, weights, updates, slots, groups)
         return slots
 
 
@@ -81,6 +91,7 @@ class ReconstructedSlotSPE(nn.Module):
         bins=4, pooling="temporal", uniform_mass=0.2, read_rounds=None,
         sro_margin=0.9, missing_weight_init=0.25, self_reconstruction=True,
         experiment_arm=None, routing_prior=None, routing_seed=3,
+        value_interval_gap=0.05, value_interval_scale=1.0, match_native_slot_rng=False,
     ):
         super().__init__()
         self.pathway_sizes = tuple(pathway_sizes)
@@ -111,17 +122,21 @@ class ReconstructedSlotSPE(nn.Module):
             nn.Sequential(encoder.SNN_Block(size, width), encoder.SNN_Block(width, width))
             for size in self.pathway_sizes
         )
-        if experiment_arm is not None and experiment_arm not in (*EXPERIMENT_ARMS, "value_interval"):
+        if experiment_arm is not None and experiment_arm not in (*EXPERIMENT_ARMS, *VALUE_INTERVAL_ARMS):
             raise ValueError(f"unknown pathology experiment arm: {experiment_arm}")
         if experiment_arm is not None and slots != 8:
             raise ValueError("the pathology experiment requires eight slot positions")
         self.experiment_arm = experiment_arm
         self.routing_prior = routing_prior
-        self.uses_routing_reader = experiment_arm not in (None, "A0", "A1", "A2", "value_interval")
-        if experiment_arm == "value_interval":
+        self.match_native_slot_rng = match_native_slot_rng
+        self.uses_value_intervals = experiment_arm in VALUE_INTERVAL_ARMS
+        self.uses_routing_reader = experiment_arm in EXPERIMENT_ARMS and experiment_arm not in ("A0", "A1", "A2")
+        if self.uses_value_intervals:
             from .value_interval_reader import ValueIntervalReader
 
-            self.pathology_reader = ValueIntervalReader(slots, width, heads=8, iters=iterations)
+            self.pathology_reader = ValueIntervalReader(
+                slots, width, heads=8, iters=iterations, gap=value_interval_gap, scale=value_interval_scale
+            )
         elif self.uses_routing_reader:
             from .pathology_routing import PathologyRoutingReader
 
@@ -178,8 +193,25 @@ class ReconstructedSlotSPE(nn.Module):
         slots = reader(tokens, mask, on_read=record, noise=noise, **options)
         return slots, torch.stack(penalties).mean()
 
-    def _read_pathology(self, patches, patch_tokens, patch_mask, collect_sro, on_read, **options):
-        if self.uses_routing_reader:
+    def _read_pathology(self, patches, patch_tokens, patch_mask, collect_sro, on_read,
+                        on_step, global_read):
+        options = {"global_read": True} if global_read else {}
+        if self.uses_value_intervals:
+            if self.match_native_slot_rng:
+                # Preserve the downstream RNG stream in matched experiments.
+                # Both interval arms use their shared μ as initial state.
+                torch.randn(patch_tokens.size(0), self.pathology_reader.num_slots, patch_tokens.size(2),
+                            device=patch_tokens.device, dtype=patch_tokens.dtype)
+            options["protect"] = self.experiment_arm == "value_interval"
+            if on_step is not None:
+                def record(step, weights, updates, _candidate, states, groups, _axis):
+                    per_head = weights[:, None].expand(-1, self.pathology_reader.heads, -1, -1)
+                    on_step(step, per_head, updates, states, groups)
+
+                options["on_step"] = record
+        elif on_step is not None:
+            options["on_step"] = on_step
+        if self.uses_routing_reader and not global_read:
             valid = patch_mask
             if valid is None:
                 valid = torch.ones(patches.shape[:2], dtype=torch.bool, device=patches.device)
@@ -211,7 +243,7 @@ class ReconstructedSlotSPE(nn.Module):
 
     def forward(
         self, patches, omics=None, patch_mask=None, *, compute_missing=False,
-        collect_sro=False, pathology_on_read=None, pathology_on_slots=None,
+        collect_sro=False, pathology_on_read=None, pathology_on_slots=None, pathology_on_step=None,
         pathology_intervention=None,
     ):
         if patches.ndim != 3 or patches.shape[2] != self.patch_dim or min(patches.shape[:2]) < 1:
@@ -225,10 +257,12 @@ class ReconstructedSlotSPE(nn.Module):
             patches = patches.masked_fill(~patch_mask.unsqueeze(-1), 0)
 
         patch_tokens = self.patch_encoder(patches)
-        interval_global = self.experiment_arm == "value_interval" and pathology_intervention == "global"
+        global_read = pathology_intervention == "global_read" or (
+            self.uses_value_intervals and pathology_intervention == "global"
+        )
         pathology_slots, path_penalty = self._read_pathology(
             patches, patch_tokens, patch_mask, collect_sro, pathology_on_read,
-            **({"global_read": True} if interval_global else {}),
+            pathology_on_step, global_read,
         )
         if pathology_on_slots is not None:
             pathology_on_slots(pathology_slots)
@@ -241,11 +275,11 @@ class ReconstructedSlotSPE(nn.Module):
 
         if pathology_intervention == "mean":
             pathology_slots = pathology_slots.mean(dim=1, keepdim=True).expand_as(pathology_slots)
-        elif pathology_intervention == "global" and not interval_global:
+        elif pathology_intervention == "global" and not global_read:
             if not self.experiment_arm or not self.experiment_arm.startswith("B"):
                 raise ValueError("global replacement requires an explicit global pathology slot")
             pathology_slots = pathology_slots[:, :1].expand_as(pathology_slots)
-        elif pathology_intervention is not None and not interval_global and (
+        elif pathology_intervention is not None and not global_read and (
             pathology_intervention != "no_residual" or self.experiment_arm != "B11"
         ):
             raise ValueError(f"unsupported pathology intervention: {pathology_intervention}")

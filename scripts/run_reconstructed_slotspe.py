@@ -25,11 +25,12 @@ from research_models.common_private_synergy.patient_pilot_engine import (
 from research_models.common_private_synergy.pilot_split import validate_split
 from research_models.common_private_synergy.scaled.engine import _save_checkpoint, _write_receipt
 from research_models.sro_surv.engine import scaled_batch
+from research_models.sro_surv.reconstructed_slotspe import EXPERIMENT_ARMS, VALUE_INTERVAL_ARMS
 from slotspe_proof.patient import _config, _manifest, _source_hashes
 from slotspe_proof.slot_diversity_losses import warmup_factor
 
 
-ARM_IDS = tuple(f"A{index}" for index in range(4)) + tuple(f"B{index}" for index in range(12)) + ("value_interval",)
+ARM_IDS = (*EXPERIMENT_ARMS, *VALUE_INTERVAL_ARMS)
 FEATURE_WIDTHS = {"uni": 1024, "uni2-h": 1536}
 
 PREDICTIONS = {
@@ -247,7 +248,8 @@ def run_fold(root, out, manifest, config, identity):
             "research_models/common_private_synergy/patient_pilot_engine.py",
             "slotspe_proof/patient.py",
         )
-    if arm == "value_interval":
+    if arm in VALUE_INTERVAL_ARMS:
+        model_config.update(value_interval_gap=0.05, value_interval_scale=1.0, match_native_slot_rng=True)
         configured_files += ("research_models/sro_surv/value_interval_reader.py",)
     if arm in {"B8", "B9", "B10", "B11"}:
         from research_models.sro_surv.routing_priors import ROUTING_PRIOR_CONFIG, fit_routing_prior
